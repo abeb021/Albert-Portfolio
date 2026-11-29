@@ -73,6 +73,8 @@ export function useBGPTopology(
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    // the graph is desktop-only: phones get the plain background
+    if (window.matchMedia('(max-width: 768px)').matches) return;
 
     const scene  = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);

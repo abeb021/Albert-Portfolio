@@ -8,7 +8,7 @@
 }
 
 @media (max-width: 768px) {
-  #canvas-container { opacity: 0.2; }
+  #canvas-container { display: none; }
 }
 
 /* ── NAV ── */
