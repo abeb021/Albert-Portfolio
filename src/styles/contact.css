@@ -50,6 +50,10 @@
   color: var(--muted);
 }
 
+.contact-section {
+  padding-bottom: 14px;
+}
+
 @media (max-width: 768px) {
   .contact-methods { grid-template-columns: 1fr; }
 }
