@@ -258,21 +258,23 @@
     writing-mode: vertical-rl;
   }
 
+  /* the room slides in from the right edge, centred on the agents button */
   .chill-stack {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    top: 50%;
+    right: 0;
+    bottom: auto;
+    left: auto;
   }
 
   .chill-stack:not(.is-open) {
-    transform: translateY(calc(100% + 40px));
+    transform: translate(calc(100% + 40px), -50%);
   }
 
   .chill-stack.is-open {
-    transform: none;
+    transform: translate(0, -50%);
   }
 
   .chill-term {
-    width: 100%;
+    width: min(340px, calc(100vw - 24px));
   }
 }
