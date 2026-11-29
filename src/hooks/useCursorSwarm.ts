@@ -14,6 +14,11 @@ const BASE_SPEED = 0.45;
 /** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
 const MAX_BOOST = 7;
 
+/** Where a parked agent sits inside its chill-zone card, px from the card's top-left. */
+const PARK_OFFSET = { x: 22, y: 20 };
+/** Per-frame easing for the glide into the chill zone. */
+const PARK_EASE = 0.14;
+
 /**
  * Boots the vendored CursorSwarm library (public/cursor-swarm.js) once the
  * React tree is in the DOM, and recolors the agents whenever the accent
@@ -23,6 +28,10 @@ const MAX_BOOST = 7;
  * Pace is handed to the library's own adaptive speed control: agents work
  * slowly by default and speed up on their own when a backlog piles up
  * (fast scrolling), then settle back down once the queue drains.
+ *
+ * When every element on the page is built, the real cursors glide down into
+ * the "#chill" section and hang out on their off-duty cards, following the
+ * zone as the page scrolls.
  */
 export function useCursorSwarm(accent: string) {
   const swarmRef = useRef<CursorSwarmInstance | null>(null);
@@ -56,7 +65,54 @@ export function useCursorSwarm(accent: string) {
     swarmRef.current = swarm;
     swarm.init();
 
+    // ── clocking out: glide the agents into the chill zone ──
+    let rafId = 0;
+    let parked = false;
+
+    const glideToChillZone = () => {
+      const cards = Array.from(
+        document.querySelectorAll<HTMLElement>('#chill .chill-agent'),
+      );
+      if (!cards.length) return;
+
+      const targets = swarm.agents.map((_, index) => cards[index % cards.length]);
+
+      const frame = () => {
+        if (swarm.state !== 'running' && swarm.state !== 'paused') {
+          rafId = 0;
+          return;
+        }
+        swarm.agents.forEach((agent, index) => {
+          const card = targets[index];
+          if (!card || !agent.cur) return;
+          const rect = card.getBoundingClientRect();
+          const targetX = rect.left + PARK_OFFSET.x;
+          const targetY = rect.top + PARK_OFFSET.y;
+          // the card may have left the viewport: keep the cursor glued to it
+          agent.x += (targetX - agent.x) * PARK_EASE;
+          agent.y += (targetY - agent.y) * PARK_EASE;
+          agent.cur.style.transform = `translate(${agent.x - 3}px,${agent.y - 2}px)`;
+          agent.cur.classList.toggle('cs-flip', agent.x > window.innerWidth - 110);
+          // no work left — keep the name tag readable instead of the dim look
+          agent.cur.classList.remove('cs-dim');
+        });
+        rafId = requestAnimationFrame(frame);
+      };
+      frame();
+    };
+
+    const parkAgents = () => {
+      if (parked || rafId) return;
+      parked = true;
+      glideToChillZone();
+    };
+
+    swarm.on('done', parkAgents);
+    if (swarm.progress >= 1) parkAgents();
+
     return () => {
+      swarm.off('done', parkAgents);
+      if (rafId) cancelAnimationFrame(rafId);
       swarm.destroy();
       swarmRef.current = null;
     };

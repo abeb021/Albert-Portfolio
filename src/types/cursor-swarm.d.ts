@@ -67,10 +67,23 @@ export type CursorSwarmOptions = {
   onDone?: () => void;
 };
 
+/** The live cursor of one swarm agent (internal record the library keeps). */
+export interface CursorSwarmAgent {
+  readonly name: string;
+  readonly color: string;
+  /** Viewport coordinates the cursor is positioned at right now. */
+  x: number;
+  y: number;
+  /** The cursor element (`.cs-cur`) and its siblings (guides, marquee, caret…). */
+  readonly cur: HTMLElement;
+  readonly els: HTMLElement[];
+}
+
 export interface CursorSwarmInstance {
   readonly state: 'idle' | 'running' | 'paused' | 'stopped' | 'destroyed';
   readonly progress: number;
   readonly colors: string[];
+  readonly agents: CursorSwarmAgent[];
   init(): this;
   pause(): this;
   resume(): this;
