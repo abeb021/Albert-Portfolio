@@ -206,6 +206,37 @@
   pointer-events: auto;
 }
 
+/* ── the TTY login screen left behind after "sudo rm -rf" ── */
+.chill-tty {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  padding: 10px 14px;
+  background: #000;
+  color: #c9c9c9;
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre;
+  cursor: default;
+  user-select: none;
+}
+
+.chill-tty-login {
+  display: block;
+  margin-top: 1.45em;
+}
+
+.chill-tty-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: #c9c9c9;
+  animation: chill-blink 1s steps(1) infinite;
+}
+
 @keyframes chill-blink {
   50% { opacity: 0; }
 }

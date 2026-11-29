@@ -28,7 +28,7 @@ const DELETE_FLIGHT_MS = 800;
 export interface CursorSwarmApi {
   /** Tear the swarm down, jump to the top and let the agents build it again. */
   rebuild: () => void;
-  /** Send one agent to the middle of the screen to type "sudo rm -rf", then rebuild. */
+  /** Send one agent to the middle of the screen to type "sudo rm -rf", then show a TTY login. */
   deleteEverything: () => void;
 }
 
@@ -143,6 +143,69 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       glideToChillRoom();
     };
 
+    // ── the TTY the site is left on after "sudo rm -rf" ──
+    let tty: HTMLDivElement | null = null;
+    let ttyCleanup: (() => void) | null = null;
+
+    const hideLoginScreen = () => {
+      if (ttyCleanup) ttyCleanup();
+      ttyCleanup = null;
+      if (tty) {
+        tty.remove();
+        tty = null;
+      }
+    };
+
+    const showLoginScreen = () => {
+      hideLoginScreen();
+      const screen = document.createElement('div');
+      screen.className = 'chill-tty';
+      screen.innerHTML =
+        '<div class="chill-tty-kernel">Arch Linux 6.14.2-arch1-1 (tty1)</div>' +
+        '<div class="chill-tty-login"><span>abeb login:</span><span class="chill-tty-caret"></span></div>';
+      document.body.appendChild(screen);
+      tty = screen;
+
+      // the login prompt is the way back: enter or click reboots the site
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          rebootFromLogin();
+        }
+      };
+      const onClick = () => rebootFromLogin();
+      document.addEventListener('keydown', onKeyDown);
+      screen.addEventListener('click', onClick);
+      ttyCleanup = () => {
+        document.removeEventListener('keydown', onKeyDown);
+        screen.removeEventListener('click', onClick);
+      };
+    };
+
+    const rebootFromLogin = () => {
+      hideLoginScreen();
+      jumpToTop();
+      start();
+    };
+
+    // ── lifecycle ──
+    const start = () => {
+      const CtorFn = window.CursorSwarm;
+      if (!CtorFn) return;
+      swarm = new CtorFn(options);
+      swarmRef.current = swarm;
+      swarm.init();
+      swarm.on('done', parkAgents);
+      if (swarm.progress >= 1) parkAgents();
+    };
+
+    const jumpToTop = () => {
+      // 'instant' beats the site's CSS `scroll-behavior: smooth`; without it the
+      // rebuilt swarm would sweep the page while it is still scrolled down and
+      // "finish" everything before the animation starts.
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as unknown as ScrollBehavior });
+    };
+
     // ── delete everything: the sudo rm -rf gag ──
     let deleting = false;
     let deleteRaf = 0;
@@ -163,34 +226,15 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       deleteTimers.push(window.setTimeout(fn, ms));
     };
 
-    // ── lifecycle ──
-    const start = () => {
-      const CtorFn = window.CursorSwarm;
-      if (!CtorFn) return;
-      swarm = new CtorFn(options);
-      swarmRef.current = swarm;
-      swarm.init();
-      swarm.on('done', parkAgents);
-      if (swarm.progress >= 1) parkAgents();
-    };
-
     const teardown = () => {
       stopDelete();
       stopParking();
+      hideLoginScreen();
       if (!swarm) return;
       swarm.off('done', parkAgents);
       swarm.destroy();
       swarm = null;
       swarmRef.current = null;
-    };
-
-    const jumpToTop = () => {
-      const root = document.documentElement;
-      const previousBehavior = root.style.scrollBehavior;
-      // the site uses CSS smooth scrolling, so bypass it for the jump
-      root.style.scrollBehavior = 'auto';
-      window.scrollTo(0, 0);
-      root.style.scrollBehavior = previousBehavior;
     };
 
     const rebuild = () => {
@@ -246,10 +290,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
           if (!deleting) return;
           teardown();
           jumpToTop();
-          start();
-          overlay.remove();
-          prompt.remove();
-          deleting = false;
+          showLoginScreen();
         }, 280);
       };
 
