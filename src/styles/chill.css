@@ -21,6 +21,23 @@
   padding: 0;
 }
 
+.chill-close {
+  margin-left: 8px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #8f8a80;
+  font-family: var(--body-font);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.chill-close:hover {
+  color: #d97757;
+}
+
 /* closed on desktop: the window slides off to the right */
 .chill-stack {
   transition: transform 0.3s ease;

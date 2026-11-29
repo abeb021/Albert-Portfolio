@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './style.css';
 import StackIcon from 'tech-stack-icons';
-import {
-  personalInfo, about, education, techStack,
-  projects, contact, navLinks, animationSettings,
-} from './config';
+import { techStack, contact, animationSettings } from './config';
+import { siteContent, type Locale } from './content';
 import { useBGPTopology } from './hooks/useBGPTopology';
 import { useCursorSwarm } from './hooks/useCursorSwarm';
 
@@ -16,23 +14,20 @@ const supportedStackIcons = new Set([
 
 const ACCENTS = ['#C5F037', '#00E5FF', '#FF8C42', '#FF3B52', '#B668FF', '#FFD100'];
 
-const categoryDescriptions: Record<string, string> = {
-  languages:      'Primary and supporting languages for backend development.',
-  backend:        'APIs, communication patterns, and service architecture.',
-  databases:      'Storage engines for transactional and cache-driven workloads.',
-  devopsAndTools: 'Containerization, automation, and daily dev environment.',
-};
 
 // ── Agent chill room: a dim easter egg where the build agents cool off ──
 const CHILL_SEATS = ['seat-1', 'seat-2', 'seat-3'];
 
 function App() {
   const canvasRef       = useRef<HTMLDivElement>(null);
-  const hasTyped        = useRef(false);
   const hasTypedShell   = useRef(false);
   const [showArchLine, setShowArchLine] = useState(false);
   const [chillOpen, setChillOpen] = useState(() => !window.matchMedia('(max-width: 768px)').matches);
   const [accentColor, setAccentColor]   = useState(() => localStorage.getItem('accent') ?? '#C5F037');
+  const [locale, setLocale] = useState<Locale>(() =>
+    localStorage.getItem('locale') === 'ru' ? 'ru' : 'en',
+  );
+  const c = siteContent[locale];
 
   useBGPTopology(canvasRef, accentColor);
   const { rebuild, deleteEverything } = useCursorSwarm(accentColor);
@@ -43,24 +38,30 @@ function App() {
     localStorage.setItem('accent', accentColor);
   }, [accentColor]);
 
-  // Tagline typewriter
+  // Keep <html lang> and the persisted language in sync
   useEffect(() => {
-    if (hasTyped.current) return;
-    hasTyped.current = true;
+    document.documentElement.lang = locale;
+    localStorage.setItem('locale', locale);
+  }, [locale]);
+
+  // Tagline typewriter (re-types when the language changes)
+  useEffect(() => {
     const el = document.querySelector('.tagline');
     if (!el) return;
-    const text = personalInfo.tagline;
+    const text = c.tagline;
     el.textContent = '';
     el.classList.add('typing');
     let i = 0;
+    let timer = 0;
     const type = () => {
       if (i < text.length && el) {
         el.textContent += text.charAt(i++);
-        setTimeout(type, animationSettings.typewriterSpeed);
+        timer = window.setTimeout(type, animationSettings.typewriterSpeed);
       }
     };
     type();
-  }, []);
+    return () => window.clearTimeout(timer);
+  }, [c.tagline]);
 
   // Fade-in sections
   useEffect(() => {
@@ -135,7 +136,7 @@ function App() {
 
       <nav className="navbar">
         <ul className="nav-list">
-          {navLinks.slice(0, -1).map((link) => (
+          {c.nav.slice(0, -1).map((link) => (
             <li key={link.href}>
               <a href={link.href}>{link.label}</a>
             </li>
@@ -151,9 +152,27 @@ function App() {
               />
             ))}
           </li>
-          <li key={navLinks[navLinks.length - 1].href}>
-            <a href={navLinks[navLinks.length - 1].href}>
-              {navLinks[navLinks.length - 1].label}
+          <li className="nav-lang">
+            <button
+              type="button"
+              className={`lang-btn${locale === 'en' ? ' active' : ''}`}
+              onClick={() => setLocale('en')}
+              aria-pressed={locale === 'en'}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className={`lang-btn${locale === 'ru' ? ' active' : ''}`}
+              onClick={() => setLocale('ru')}
+              aria-pressed={locale === 'ru'}
+            >
+              RU
+            </button>
+          </li>
+          <li key={c.nav[c.nav.length - 1].href}>
+            <a href={c.nav[c.nav.length - 1].href}>
+              {c.nav[c.nav.length - 1].label}
             </a>
           </li>
         </ul>
@@ -163,8 +182,8 @@ function App() {
         <header className="header">
           <div className="header-content">
             <div className="hero-left">
-              <h1 className="name-title">{personalInfo.name}</h1>
-              <p className="tagline">{personalInfo.tagline}</p>
+              <h1 className="name-title">{c.name}</h1>
+              <p className="tagline">{c.tagline}</p>
             </div>
 
             <div className="prompt-window" aria-label="command prompt">
@@ -176,14 +195,14 @@ function App() {
                   onMouseEnter={() => setShowArchLine(true)}
                   onMouseLeave={() => setShowArchLine(false)}
                 />
-                <span className={`prompt-title-text ${showArchLine ? 'is-hidden' : 'is-visible'}`}>zsh • backend</span>
+                <span className={`prompt-title-text ${showArchLine ? 'is-hidden' : 'is-visible'}`}>{c.promptTitle}</span>
                 <span className={`prompt-title-text prompt-title-arch ${showArchLine ? 'is-visible' : 'is-hidden'}`}>i use Arch btw</span>
               </div>
               <pre className="prompt-body">
                 <code>
                   <span className="shell-line shell-line-1"><span className="prompt-user">abeb</span> <span className="prompt-path">~/portfolio</span></span>
                   <span className="shell-line shell-line-1"><span className="prompt-sign">❯</span> <span className="typed-cmd-1"></span></span>
-                  <span className="shell-line shell-line-2"><span className="prompt-output">backend developer</span></span>
+                  <span className="shell-line shell-line-2"><span className="prompt-output">{c.heroRole}</span></span>
                   <span className="shell-line shell-line-3"><span className="prompt-user">abeb</span> <span className="prompt-path">~/portfolio</span></span>
                   <span className="shell-line shell-line-4"><span className="prompt-sign">❯</span> <span className="typed-cmd-2"></span></span>
                   <span className="shell-line shell-line-5"><span className="prompt-tech">go</span> <span className="prompt-tech">kafka</span> <span className="prompt-tech">postgresql</span></span>
@@ -195,21 +214,21 @@ function App() {
 
         <main>
           <section id="about" className="about-section">
-            <h2>About</h2>
+            <h2>{c.sections.about}</h2>
             <div className="about-text">
-              {about.description.map((paragraph, index) => (
+              {c.about.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
             </div>
           </section>
 
           <section id="stack" className="stack-section">
-            <h2>Stack</h2>
+            <h2>{c.sections.stack}</h2>
             <div className="stack-grid">
               {Object.entries(techStack).map(([category, items]) => (
                 <div className="stack-category" key={category}>
-                  <h3>{category.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())}</h3>
-                  <p className="stack-category-description">{categoryDescriptions[category] ?? ''}</p>
+                  <h3>{c.categoryLabels[category] ?? category}</h3>
+                  <p className="stack-category-description">{c.categoryDescriptions[category] ?? ''}</p>
                   <div className="stack-icons">
                     {items.map((tech) => (
                       <div key={tech.name} className="stack-icon-item">
@@ -230,8 +249,8 @@ function App() {
           </section>
 
           <section id="projects" className="projects-section">
-            <h2>Projects</h2>
-            {projects.length === 0 ? (
+            <h2>{c.sections.projects}</h2>
+            {c.projects.length === 0 ? (
               <div className="projects-empty">
                 <p>No projects yet. Add them in <code>src/config.ts</code> → <code>projects</code> array.</p>
                 <p style={{ marginTop: '12px', opacity: 0.5 }}>
@@ -240,7 +259,7 @@ function App() {
               </div>
             ) : (
               <div className="projects-list">
-                {projects.map((project) => (
+                {c.projects.map((project) => (
                   <a
                     key={project.title}
                     href={project.url}
@@ -272,21 +291,21 @@ function App() {
           </section>
 
           <section id="education" className="education-section">
-            <h2>Education</h2>
+            <h2>{c.sections.education}</h2>
             <div className="education-card">
               <div className="university-logo">
-                <div className="logo-3d">{education.logoInitials}</div>
+                <div className="logo-3d">{c.education.logoInitials}</div>
               </div>
               <div className="education-details">
-                <h3>{education.university}</h3>
-                <p className="education-program">{education.program}</p>
-                <p>{education.description}</p>
+                <h3>{c.education.university}</h3>
+                <p className="education-program">{c.education.program}</p>
+                <p>{c.education.description}</p>
               </div>
             </div>
           </section>
 
           <section id="contact" className="contact-section">
-            <h2>Connect</h2>
+            <h2>{c.sections.contact}</h2>
             <div className="contact-methods">
               {contact.map((item) => (
                 <a
@@ -328,6 +347,14 @@ function App() {
                 <div className="chill-term-bar">
                   <span className="chill-term-title">chill room</span>
                   <span className="chill-term-sub">chilling</span>
+                  <button
+                    type="button"
+                    className="chill-close"
+                    aria-label="Close chill room"
+                    onClick={() => setChillOpen(false)}
+                  >
+                    ×
+                  </button>
                 </div>
                 <div className="chill-term-body">
                   <div className="chill-cmd-line">
@@ -350,16 +377,6 @@ function App() {
                       delete everything
                     </button>
                   </div>
-                  <div className="chill-cmd-line">
-                    <span className="chill-prompt" aria-hidden="true">$</span>
-                    <button
-                      type="button"
-                      className="chill-cmd"
-                      onClick={() => setChillOpen(false)}
-                    >
-                      close
-                    </button>
-                  </div>
                   <ul className="chill-seats">
                     {CHILL_SEATS.map((seat) => (
                       <li className="chill-seat" key={seat} aria-hidden="true" />
@@ -372,7 +389,7 @@ function App() {
         </main>
 
         <footer className="footer">
-          <p>&copy; {new Date().getFullYear()} · {personalInfo.footerName}</p>
+          <p>&copy; {new Date().getFullYear()} · {c.footerName}</p>
         </footer>
       </div>
     </>

@@ -68,6 +68,36 @@
   flex-shrink: 0;
 }
 .accent-swatch:hover { transform: scale(1.35); }
+
+.nav-lang {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 0 14px;
+}
+
+.lang-btn {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-family: var(--body-font);
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  padding: 5px 6px;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.lang-btn:hover { color: var(--text); }
+
+.lang-btn.active {
+  color: var(--accent);
+  border-color: var(--ac-border);
+  background: var(--ac-fill);
+}
 .accent-swatch.active {
   outline: 1px solid rgba(255, 255, 255, 0.55);
   outline-offset: 2px;
@@ -157,7 +187,7 @@ section h2::before {
 }
 
 @media (max-width: 600px) {
-  .nav-list li:not(.nav-swatches):not(:last-child) { display: none; }
+  .nav-list li:not(.nav-swatches):not(.nav-lang):not(:last-child) { display: none; }
   .nav-list li.nav-swatches { border-left: none; }
   .accent-swatch { width: 20px; height: 20px; }
 }
