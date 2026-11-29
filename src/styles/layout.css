@@ -79,18 +79,21 @@
 
 .lang-btn {
   background: none;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   color: var(--muted);
   font-family: var(--body-font);
   font-size: 0.56rem;
   font-weight: 500;
   letter-spacing: 0.1em;
-  padding: 5px 6px;
+  padding: 5px 8px;
   cursor: pointer;
   transition: color var(--transition), border-color var(--transition), background var(--transition);
 }
 
-.lang-btn:hover { color: var(--text); }
+.lang-btn:hover {
+  color: var(--text);
+  border-color: var(--border-h);
+}
 
 .lang-btn.active {
   color: var(--accent);
