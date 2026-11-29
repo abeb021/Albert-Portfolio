@@ -318,12 +318,7 @@ function App() {
               <div className="chill-chat" role="group" aria-label="Agent chat">
                 <div className="chill-chat-head">
                   <span className="chill-chat-dot" aria-hidden="true" />
-                  <span className="chill-chat-name">AGENT·01</span>
-                  <span className="chill-chat-state">idle</span>
                 </div>
-                <p className="chill-chat-msg">
-                  queue is empty. want me to do it all again?
-                </p>
                 <div className="chill-chat-actions">
                   <button
                     type="button"

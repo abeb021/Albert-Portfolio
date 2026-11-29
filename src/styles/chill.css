@@ -83,27 +83,6 @@
   box-shadow: 0 0 8px rgba(140, 180, 230, 0.9);
 }
 
-.chill-chat-name {
-  font-weight: 700;
-  color: #d3e2f1;
-}
-
-.chill-chat-state {
-  margin-left: auto;
-  color: #7f97b1;
-}
-
-.chill-chat-msg {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(158, 190, 226, 0.08);
-  font-family: var(--body-font);
-  font-size: 0.64rem;
-  line-height: 1.55;
-  color: #c8d6e5;
-}
-
 .chill-chat-actions {
   display: flex;
   flex-wrap: wrap;
