@@ -312,9 +312,6 @@ function App() {
           <section id="chill" className="chill-section" aria-label="Chill room">
             <div className="chill-term">
               <div className="chill-term-bar">
-                <span className="chill-term-dot" aria-hidden="true" />
-                <span className="chill-term-dot" aria-hidden="true" />
-                <span className="chill-term-dot" aria-hidden="true" />
                 <span className="chill-term-title">chill room</span>
                 <span className="chill-term-sub">chilling</span>
               </div>

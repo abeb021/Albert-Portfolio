@@ -1,5 +1,6 @@
 /* ── CHILL ROOM ──
-   Minimal terminal window at the bottom of the page. The agents never build
+   Minimal terminal window at the bottom of the page, in Claude Code colours:
+   warm near-black, terracotta accents, square corners. The agents never build
    it — it just sits there with empty seats where they cool off once the last
    section is done. It also carries the rebuild / delete actions. */
 
@@ -12,37 +13,29 @@
 .chill-term {
   width: min(300px, 100%);
   overflow: hidden;
-  border: 1px solid #1d2733;
-  border-radius: 6px;
-  background: #0a0e13;
+  border: 1px solid #35332d;
+  border-radius: 0;
+  background: #1b1a17;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
   text-align: left;
 }
 
-/* ── window chrome ── */
+/* ── title bar ── */
 .chill-term-bar {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  gap: 10px;
   padding: 8px 12px;
-  border-bottom: 1px solid #141c26;
-  background: #0d1218;
-}
-
-.chill-term-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2a3846;
+  border-bottom: 1px solid #35332d;
+  background: #23221e;
 }
 
 .chill-term-title {
-  margin-left: 8px;
   font-family: var(--body-font);
   font-size: 0.56rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #7b8ea1;
+  color: #d97757;
 }
 
 .chill-term-sub {
@@ -50,14 +43,14 @@
   font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-size: 0.6rem;
-  color: #4f6073;
+  color: #8f8a80;
 }
 
 /* ── body: two command lines ── */
 .chill-term-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   padding: 10px 12px 14px;
 }
 
@@ -70,7 +63,7 @@
 .chill-prompt {
   font-family: var(--body-font);
   font-size: 0.72rem;
-  color: #4f6073;
+  color: #d97757;
   flex-shrink: 0;
 }
 
@@ -78,9 +71,9 @@
   flex: 1;
   padding: 6px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
-  color: #cfdbe7;
+  color: #f2eee6;
   font-family: var(--body-font);
   font-size: 0.7rem;
   text-align: left;
@@ -89,12 +82,12 @@
 }
 
 .chill-cmd:hover {
-  background: rgba(158, 190, 226, 0.09);
+  background: rgba(217, 119, 87, 0.12);
   color: #ffffff;
 }
 
 .chill-cmd:active {
-  background: rgba(158, 190, 226, 0.14);
+  background: rgba(217, 119, 87, 0.18);
 }
 
 /* ── empty seats (agents land here) ── */
@@ -109,7 +102,7 @@
 .chill-seat {
   width: 18px;
   height: 18px;
-  border: 1px dashed rgba(160, 195, 235, 0.25);
+  border: 1px dashed rgba(217, 119, 87, 0.35);
   border-radius: 50%;
   background: transparent;
 }
@@ -125,28 +118,28 @@
   gap: 8px;
   padding: 12px 16px;
   transform: translate(-50%, -50%);
-  border: 1px solid #1d2733;
-  border-radius: 6px;
-  background: rgba(10, 14, 19, 0.94);
+  border: 1px solid #35332d;
+  border-radius: 0;
+  background: rgba(27, 26, 23, 0.94);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   box-shadow: 0 14px 44px rgba(0, 0, 0, 0.65);
   font-family: var(--body-font);
   font-size: 0.82rem;
   line-height: 1.4;
-  color: #d7e6f5;
+  color: #f2eee6;
   pointer-events: none;
   white-space: pre;
 }
 
 .chill-rm-prompt .sign {
-  color: #4f6073;
+  color: #d97757;
 }
 
 .chill-rm-prompt .caret {
   width: 8px;
   height: 1em;
-  background: #d7e6f5;
+  background: #d97757;
   animation: chill-blink 1s steps(1) infinite;
 }
 
@@ -154,7 +147,7 @@
   position: fixed;
   inset: 0;
   z-index: 2147483100;
-  background: #05070a;
+  background: #100e0b;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease;
@@ -198,10 +191,6 @@
 
 @keyframes chill-blink {
   50% { opacity: 0; }
-}
-
-@media (max-width: 768px) {
-  .chill-term { width: min(300px, 100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
