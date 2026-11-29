@@ -100,7 +100,7 @@
   background: rgba(0, 0, 0, 0.3);
 }
 
-.prompt-arch-logo {
+.prompt-os-logo {
   width: 14px; height: 14px;
   flex-shrink: 0;
   cursor: pointer;
@@ -108,7 +108,7 @@
   filter: drop-shadow(0 0 3px var(--ac-border));
   transition: opacity var(--transition);
 }
-.prompt-arch-logo:hover { opacity: 1; }
+.prompt-os-logo:hover { opacity: 1; }
 
 .prompt-title-text {
   position: absolute;
@@ -118,7 +118,7 @@
   transition: opacity 0.5s ease;
 }
 
-.prompt-title-arch { color: var(--accent); }
+.prompt-title-os { color: var(--accent); }
 .prompt-title-text.is-visible { opacity: 1; }
 .prompt-title-text.is-hidden  { opacity: 0; }
 

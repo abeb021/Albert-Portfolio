@@ -21,7 +21,7 @@ const CHILL_SEATS = ['seat-1', 'seat-2', 'seat-3'];
 function App() {
   const canvasRef       = useRef<HTMLDivElement>(null);
   const hasTypedShell   = useRef(false);
-  const [showArchLine, setShowArchLine] = useState(false);
+  const [showOsLine, setShowOsLine] = useState(false);
   const [chillOpen, setChillOpen] = useState(() => !window.matchMedia('(max-width: 768px)').matches);
   const [accentColor, setAccentColor]   = useState(() => localStorage.getItem('accent') ?? '#C5F037');
   const [locale, setLocale] = useState<Locale>(() =>
@@ -182,14 +182,14 @@ function App() {
             <div className="prompt-window" aria-label="command prompt">
               <div className="prompt-title">
                 <img
-                  src="/archlinux-logo.svg"
-                  alt="Arch Linux"
-                  className="prompt-arch-logo"
-                  onMouseEnter={() => setShowArchLine(true)}
-                  onMouseLeave={() => setShowArchLine(false)}
+                  src="/nixos-logo.svg"
+                  alt="NixOS"
+                  className="prompt-os-logo"
+                  onMouseEnter={() => setShowOsLine(true)}
+                  onMouseLeave={() => setShowOsLine(false)}
                 />
-                <span className={`prompt-title-text ${showArchLine ? 'is-hidden' : 'is-visible'}`}>{c.promptTitle}</span>
-                <span className={`prompt-title-text prompt-title-arch ${showArchLine ? 'is-visible' : 'is-hidden'}`}>i use Arch btw</span>
+                <span className={`prompt-title-text ${showOsLine ? 'is-hidden' : 'is-visible'}`}>{c.promptTitle}</span>
+                <span className={`prompt-title-text prompt-title-os ${showOsLine ? 'is-visible' : 'is-hidden'}`}>i use NixOS btw</span>
               </div>
               <pre className="prompt-body">
                 <code>

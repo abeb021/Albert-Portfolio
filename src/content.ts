@@ -31,7 +31,7 @@ export type SiteContent = {
 };
 
 const STACKS = {
-  wave: ['Go', 'PostgreSQL', 'Kafka', 'Docker', 'WebSocket', 'JWT'],
+  wave: ['Go', 'PostgreSQL', 'Kafka', 'Docker', 'Kubernetes', 'WebSocket', 'JWT'],
   weather: ['Go', 'PostgreSQL', 'Redis', 'Kafka', 'Docker', 'JWT'],
   innoagent: [
     'Go', 'PostgreSQL', 'Redis', 'Kafka', 'Docker', 'Nginx',
@@ -60,7 +60,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     heroRole: 'backend developer',
     promptTitle: 'zsh • backend',
     about: [
-      "I'm Albert, a Go backend developer who builds microservices and works with Kafka, PostgreSQL, and Docker. I care about how things work under the hood — not just using tools, but understanding them. I run Arch Linux as my main system and enjoy exploring how operating systems and networks function.",
+      "I'm Albert, a Go backend developer who builds microservices and works with Kafka, PostgreSQL, and Docker. I care about how things work under the hood — not just using tools, but understanding them. I run NixOS as my main system and enjoy exploring how operating systems and networks function.",
     ],
     categoryLabels: {
       languages: 'Languages',
@@ -86,7 +86,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       {
         title: 'Wave Connect',
         description:
-          'Containerized social backend: API gateway with JWT auth reverse-proxying to Auth, Feed, Profile, and Chat services. Each domain owns its own Postgres DB; profile events propagate through Kafka. Real-time chat via WebSocket.',
+          'Containerized social backend: API gateway with JWT auth reverse-proxying to Auth, Feed, Profile, and Chat services. Each domain owns its own Postgres DB; profile events propagate through Kafka. Real-time chat via WebSocket. Deployed on Kubernetes (Postgres StatefulSets with PVCs, Envoy Gateway) with canary, blue-green and shadow release strategies.',
         image: '/projects/wave_connect_logo.svg',
         stack: STACKS.wave,
         url: 'https://github.com/abeb021/Wave-Connect',
@@ -130,7 +130,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     heroRole: 'бэкенд-разработчик',
     promptTitle: 'zsh • бэкенд',
     about: [
-      'Я Альберт, Go-бэкенд-разработчик: строю микросервисы и работаю с Kafka, PostgreSQL и Docker. Мне важно понимать, как всё устроено под капотом — не просто пользоваться инструментами, а разбираться в них. Основная система — Arch Linux; люблю копаться в том, как работают операционные системы и сети.',
+      'Я Альберт, Go-бэкенд-разработчик: строю микросервисы и работаю с Kafka, PostgreSQL и Docker. Мне важно понимать, как всё устроено под капотом — не просто пользоваться инструментами, а разбираться в них. Основная система — NixOS; люблю копаться в том, как работают операционные системы и сети.',
     ],
     categoryLabels: {
       languages: 'Языки',
@@ -156,7 +156,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       {
         title: 'Wave Connect',
         description:
-          'Контейнеризованный социальный бэкенд: API-шлюз с JWT-авторизацией и реверс-проксированием в сервисы Auth, Feed, Profile и Chat. У каждого домена своя база PostgreSQL; события профиля ходят через Kafka. Чат в реальном времени по WebSocket.',
+          'Контейнеризованный социальный бэкенд: API-шлюз с JWT-авторизацией и реверс-проксированием в сервисы Auth, Feed, Profile и Chat. У каждого домена своя база PostgreSQL; события профиля ходят через Kafka. Чат в реальном времени по WebSocket. Развёрнут в Kubernetes (StatefulSets Postgres с PVC, Envoy Gateway) со стратегиями canary, blue-green и shadow.',
         image: '/projects/wave_connect_logo.svg',
         stack: STACKS.wave,
         url: 'https://github.com/abeb021/Wave-Connect',

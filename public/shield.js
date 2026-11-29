@@ -7,7 +7,7 @@
     'nice try',
     'not today',
     'access denied',
-    'i use arch btw',
+    'i use nixos btw',
     '403',
     'permission denied',
     'try harder',
@@ -86,8 +86,8 @@
 
     console.log(
       '%c┌──────────────────────────────────────────────┐\n' +
-      '│  Go · Kafka · PostgreSQL · Docker · Arch     │\n' +
-      '│  Backend dev. Runs Arch. Reads source code.  │\n' +
+      '│  Go · Kafka · PostgreSQL · Docker · NixOS    │\n' +
+      '│  Backend dev. Runs NixOS. Reads source code. │\n' +
       '└──────────────────────────────────────────────┘',
       'color: #444; font-family: monospace; font-size: 11px; line-height: 1.5;'
     );

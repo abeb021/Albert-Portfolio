@@ -302,11 +302,11 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         return line;
       };
 
-      makeLine('Arch Linux 6.14.2-arch1-1 (tty1)');
+      makeLine('NixOS 26.05 (tty1)');
       makeLine(' ');
 
       // username is already entered — the cursor sits on the password prompt
-      makeLine(`archlinux login: ${TTY_USER}`);
+      makeLine(`nixos login: ${TTY_USER}`);
 
       let promptLine: HTMLDivElement | null = null;
       let label: HTMLSpanElement;
@@ -398,7 +398,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
           donutRaf = 0;
           pre.remove();
           // a terminal stays a terminal: back to the login prompt
-          makeLine(`archlinux login: ${TTY_USER}`);
+          makeLine(`nixos login: ${TTY_USER}`);
           mountPrompt();
         };
 
@@ -423,7 +423,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       const fail = () => {
         freeze('Password: ');
         makeLine('Login incorrect');
-        makeLine(`archlinux login: ${TTY_USER}`);
+        makeLine(`nixos login: ${TTY_USER}`);
         buffer = '';
         mountPrompt();
       };

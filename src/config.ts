@@ -28,7 +28,7 @@ export const personalInfo = {
 
 export const about = {
   description: [
-    "I'm Albert, a Go backend developer who builds microservices and works with Kafka, PostgreSQL, and Docker. I care about how things work under the hood — not just using tools, but understanding them. I run Arch Linux as my main system and enjoy exploring how operating systems and networks function.",
+    "I'm Albert, a Go backend developer who builds microservices and works with Kafka, PostgreSQL, and Docker. I care about how things work under the hood — not just using tools, but understanding them. I run NixOS as my main system and enjoy exploring how operating systems and networks function.",
   ],
 };
 
@@ -84,7 +84,7 @@ export const projects: Project[] = [
   },
   {
     title: "Wave Connect",
-    description: "Containerized social backend: API gateway with JWT auth reverse-proxying to Auth, Feed, Profile, and Chat services. Each domain owns its own Postgres DB; profile events propagate through Kafka. Real-time chat via WebSocket.",
+    description: "Containerized social backend: API gateway with JWT auth reverse-proxying to Auth, Feed, Profile, and Chat services. Each domain owns its own Postgres DB; profile events propagate through Kafka. Real-time chat via WebSocket. Deployed on Kubernetes (Postgres StatefulSets with PVCs, Envoy Gateway) with canary, blue-green and shadow release strategies.",
     image: "/projects/wave_connect_logo.svg",
     stack: ["Go", "PostgreSQL", "Kafka", "Docker", "WebSocket", "JWT"],
     url: "https://github.com/abeb021/Wave-Connect",
