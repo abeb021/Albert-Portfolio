@@ -9,11 +9,20 @@ const SWARM_IGNORE = [
   '.prompt-body',   // the site has its own shell typewriter
 ].join(', ');
 
+/** Deliberate, readable pace while the visitor is just looking at the page. */
+const BASE_SPEED = 0.45;
+/** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
+const MAX_BOOST = 7;
+
 /**
  * Boots the vendored CursorSwarm library (public/cursor-swarm.js) once the
  * React tree is in the DOM, and recolors the agents whenever the accent
  * swatch changes. No-ops gracefully when the library is missing
  * (e.g. reduced motion visitors, or a failed script load).
+ *
+ * Pace is handed to the library's own adaptive speed control: agents work
+ * slowly by default and speed up on their own when a backlog piles up
+ * (fast scrolling), then settle back down once the queue drains.
  */
 export function useCursorSwarm(accent: string) {
   const swarmRef = useRef<CursorSwarmInstance | null>(null);
@@ -34,6 +43,9 @@ export function useCursorSwarm(accent: string) {
       // Once an element is built it stays built: scrolling back up must not
       // make the agents take the page apart again.
       deconstruct: false,
+      speed: BASE_SPEED,
+      adaptiveSpeed: true,
+      maxSpeed: MAX_BOOST,
       trigger: 0.88,
       hud: true,
       hudPosition: 'bottom-left',
