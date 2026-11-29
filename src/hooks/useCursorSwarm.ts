@@ -285,7 +285,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         const tick = (now: number) => {
           const seconds = (now - startedAt) / 1000;
           pre.textContent = renderDonut(seconds * 0.9, seconds * 0.45);
-          // spins forever — a key press or a click is the only way out
+          // spins forever — only a key press ends it
           donutRaf = window.requestAnimationFrame(tick);
         };
         donutRaf = window.requestAnimationFrame(tick);
@@ -368,10 +368,8 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       };
 
       const onClick = () => {
-        if (donutActive) {
-          skipDonut?.();
-          return;
-        }
+        // clicks must not stop the donut; only keep the hidden input focused
+        if (donutActive) return;
         probe.focus({ preventScroll: true });
       };
 
