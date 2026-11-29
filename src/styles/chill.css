@@ -5,9 +5,13 @@
    section is done. It also carries the rebuild / delete actions. */
 
 .chill-section {
-  display: flex;
-  justify-content: center;
-  padding: 8px 0 14px;
+  /* docked to the right edge, out of the normal page flow */
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  padding: 0;
+  display: block;
 }
 
 .chill-term {
