@@ -31,6 +31,7 @@ function App() {
   const hasTyped        = useRef(false);
   const hasTypedShell   = useRef(false);
   const [showArchLine, setShowArchLine] = useState(false);
+  const [chillOpen, setChillOpen] = useState(false);
   const [accentColor, setAccentColor]   = useState(() => localStorage.getItem('accent') ?? '#C5F037');
 
   useBGPTopology(canvasRef, accentColor);
@@ -309,7 +310,17 @@ function App() {
             </div>
           </section>
 
-          <div className="chill-stack">
+          <button
+            type="button"
+            className={`chill-tab${chillOpen ? ' is-open' : ''}`}
+            aria-expanded={chillOpen}
+            aria-controls="chill"
+            aria-label={chillOpen ? 'Close chill room' : 'Open chill room'}
+            onClick={() => setChillOpen((open) => !open)}
+          >
+            <span className="chill-tab-label">{chillOpen ? '×' : 'chill'}</span>
+          </button>
+          <div className={`chill-stack${chillOpen ? ' is-open' : ''}`}>
             <section id="chill" className="chill-section" aria-label="Chill room">
               <div className="chill-term">
                 <div className="chill-term-bar">
