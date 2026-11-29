@@ -21,23 +21,6 @@
   padding: 0;
 }
 
-.chill-close {
-  margin-left: 8px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: #8f8a80;
-  font-family: var(--body-font);
-  font-size: 0.8rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-
-.chill-close:hover {
-  color: #d97757;
-}
-
 /* closed on desktop: the window slides off to the right */
 .chill-stack {
   transition: transform 0.3s ease;
@@ -215,46 +198,49 @@
   overflow: hidden;
 }
 
-/* ── the "agents" side tab toggles the room on every screen ── */
+/* ── the "agents" button sits right where the room lives ── */
 .chill-tab {
   position: fixed;
-  right: 0;
-  top: 50%;
+  right: 18px;
+  bottom: 18px;
   z-index: 61;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 7px;
+  padding: 8px 14px;
   border: 1px solid #35332d;
-  border-right: 0;
-  border-radius: 6px 0 0 6px;
+  border-radius: 6px;
   background: #23221e;
   color: #d97757;
   font-family: var(--body-font);
-  font-size: 0.6rem;
+  font-size: 0.56rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  transform: translateY(-50%);
-  transition: color 0.15s ease, font-size 0.15s ease;
-}
-
-.chill-tab-label {
-  writing-mode: vertical-rl;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
 .chill-tab:hover {
+  background: #2c2a24;
   color: #f2eee6;
 }
 
-.chill-tab.is-open {
-  color: #f2eee6;
-  font-size: 1rem;
-  letter-spacing: 0;
-}
-
-/* ── phones: the room parks off-screen and slides up from the bottom ── */
+/* ── phones: the tab docks to the right edge and the room rises from below ── */
 @media (max-width: 768px) {
+  .chill-tab {
+    top: 50%;
+    bottom: auto;
+    right: 0;
+    padding: 12px 7px;
+    border-right: 0;
+    border-radius: 6px 0 0 6px;
+    transform: translateY(-50%);
+  }
+
+  .chill-tab-label {
+    writing-mode: vertical-rl;
+  }
+
   .chill-stack {
     left: 10px;
     right: 10px;

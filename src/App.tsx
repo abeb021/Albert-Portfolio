@@ -310,30 +310,24 @@ function App() {
             </div>
           </section>
 
-          <button
-            type="button"
-            className={`chill-tab${chillOpen ? ' is-open' : ''}`}
-            aria-expanded={chillOpen}
-            aria-controls="chill"
-            aria-label={chillOpen ? 'Close chill room' : 'Open chill room'}
-            onClick={() => setChillOpen((open) => !open)}
-          >
-            <span className="chill-tab-label">{chillOpen ? '×' : 'agents'}</span>
-          </button>
+          {!chillOpen && (
+            <button
+              type="button"
+              className="chill-tab"
+              aria-expanded={chillOpen}
+              aria-controls="chill"
+              aria-label="Open chill room"
+              onClick={() => setChillOpen(true)}
+            >
+              <span className="chill-tab-label">agents</span>
+            </button>
+          )}
           <div className={`chill-stack${chillOpen ? ' is-open' : ''}`}>
             <section id="chill" className="chill-section" aria-label="Chill room">
               <div className="chill-term">
                 <div className="chill-term-bar">
                   <span className="chill-term-title">chill room</span>
                   <span className="chill-term-sub">chilling</span>
-                  <button
-                    type="button"
-                    className="chill-close"
-                    aria-label="Close chill room"
-                    onClick={() => setChillOpen(false)}
-                  >
-                    ×
-                  </button>
                 </div>
                 <div className="chill-term-body">
                   <div className="chill-cmd-line">
@@ -354,6 +348,16 @@ function App() {
                       onClick={deleteEverything}
                     >
                       delete everything
+                    </button>
+                  </div>
+                  <div className="chill-cmd-line">
+                    <span className="chill-prompt" aria-hidden="true">$</span>
+                    <button
+                      type="button"
+                      className="chill-cmd"
+                      onClick={() => setChillOpen(false)}
+                    >
+                      close
                     </button>
                   </div>
                   <ul className="chill-seats">
