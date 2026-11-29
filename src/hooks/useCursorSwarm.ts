@@ -20,9 +20,16 @@ const PARK_EASE = 0.14;
 /** Upper bound for the glide: after this the agents stick, no trailing. */
 const PARK_MAX_GLIDE_MS = 700;
 
+/** What the agent types before wiping the page from the DOM. */
+const DELETE_COMMAND = 'sudo rm -rf';
+/** How long the first agent takes to fly to the middle of the screen, ms. */
+const DELETE_FLIGHT_MS = 800;
+
 export interface CursorSwarmApi {
   /** Tear the swarm down, jump to the top and let the agents build it again. */
   rebuild: () => void;
+  /** Send one agent to the middle of the screen to type "sudo rm -rf", then rebuild. */
+  deleteEverything: () => void;
 }
 
 /**
@@ -41,6 +48,7 @@ export interface CursorSwarmApi {
 export function useCursorSwarm(accent: string): CursorSwarmApi {
   const swarmRef = useRef<CursorSwarmInstance | null>(null);
   const rebuildRef = useRef<() => void>(() => {});
+  const deleteRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const Ctor = window.CursorSwarm;
@@ -71,7 +79,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     let rafId = 0;
     let parked = false;
 
-    // ── clocking out: glide the agents into the chill room ──
+    // ── parking: glide the agents into the chill room ──
     const stopParking = () => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
@@ -135,6 +143,27 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       glideToChillRoom();
     };
 
+    // ── delete everything: the sudo rm -rf gag ──
+    let deleting = false;
+    let deleteRaf = 0;
+    let deleteTimers: number[] = [];
+
+    const stopDelete = () => {
+      deleting = false;
+      deleteTimers.forEach((id) => window.clearTimeout(id));
+      deleteTimers = [];
+      if (deleteRaf) window.cancelAnimationFrame(deleteRaf);
+      deleteRaf = 0;
+      document
+        .querySelectorAll('.chill-rm-prompt, .chill-rm-overlay')
+        .forEach((el) => el.remove());
+    };
+
+    const later = (fn: () => void, ms: number) => {
+      deleteTimers.push(window.setTimeout(fn, ms));
+    };
+
+    // ── lifecycle ──
     const start = () => {
       const CtorFn = window.CursorSwarm;
       if (!CtorFn) return;
@@ -146,6 +175,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     };
 
     const teardown = () => {
+      stopDelete();
       stopParking();
       if (!swarm) return;
       swarm.off('done', parkAgents);
@@ -154,23 +184,101 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       swarmRef.current = null;
     };
 
-    const rebuild = () => {
-      teardown();
-      // back to the start, so the whole page gets built again in front of you.
-      // The site uses CSS smooth scrolling, so bypass it for the jump.
+    const jumpToTop = () => {
       const root = document.documentElement;
       const previousBehavior = root.style.scrollBehavior;
+      // the site uses CSS smooth scrolling, so bypass it for the jump
       root.style.scrollBehavior = 'auto';
       window.scrollTo(0, 0);
       root.style.scrollBehavior = previousBehavior;
+    };
+
+    const rebuild = () => {
+      if (deleting) return;
+      teardown();
+      jumpToTop();
       start();
     };
+
+    const deleteEverything = () => {
+      const instance = swarm;
+      if (!instance || deleting) return;
+      if (instance.state !== 'running' && instance.state !== 'paused') return;
+      const agent = instance.agents[0];
+      if (!agent || !agent.cur) return;
+
+      deleting = true;
+      stopParking();
+
+      const prompt = document.createElement('div');
+      prompt.className = 'chill-rm-prompt';
+      prompt.innerHTML =
+        '<span class="sign">$</span><span class="cmd"></span><span class="caret"></span>';
+      document.body.appendChild(prompt);
+      const cmd = prompt.querySelector<HTMLElement>('.cmd');
+
+      const overlay = document.createElement('div');
+      overlay.className = 'chill-rm-overlay';
+
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const startX = agent.x;
+      const startY = agent.y;
+      const flightStart = performance.now();
+
+      const typeCommand = () => {
+        if (!deleting || !cmd) return;
+        const typed = cmd.textContent ?? '';
+        if (typed.length < DELETE_COMMAND.length) {
+          cmd.textContent = DELETE_COMMAND.slice(0, typed.length + 1);
+          later(typeCommand, 85 + Math.random() * 45);
+        } else {
+          later(wipe, 520);
+        }
+      };
+
+      const wipe = () => {
+        if (!deleting) return;
+        document.body.appendChild(overlay);
+        void overlay.offsetWidth; // let the fade-in transition run
+        overlay.dataset.on = 'true';
+        later(() => {
+          if (!deleting) return;
+          teardown();
+          jumpToTop();
+          start();
+          overlay.remove();
+          prompt.remove();
+          deleting = false;
+        }, 280);
+      };
+
+      const fly = () => {
+        if (!deleting) return;
+        const progress = Math.min(1, (performance.now() - flightStart) / DELETE_FLIGHT_MS);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        agent.x = startX + (centerX - startX) * eased;
+        agent.y = startY + (centerY - startY) * eased;
+        agent.cur.style.transform = `translate(${agent.x - 3}px,${agent.y - 2}px)`;
+        agent.cur.classList.remove('cs-dim');
+        if (progress < 1) {
+          deleteRaf = requestAnimationFrame(fly);
+        } else {
+          deleteRaf = 0;
+          typeCommand();
+        }
+      };
+      deleteRaf = requestAnimationFrame(fly);
+    };
+
     rebuildRef.current = rebuild;
+    deleteRef.current = deleteEverything;
 
     start();
 
     return () => {
       rebuildRef.current = () => {};
+      deleteRef.current = () => {};
       teardown();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -181,5 +289,8 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     swarmRef.current?.setPalette(accent);
   }, [accent]);
 
-  return { rebuild: () => rebuildRef.current() };
+  return {
+    rebuild: () => rebuildRef.current(),
+    deleteEverything: () => deleteRef.current(),
+  };
 }

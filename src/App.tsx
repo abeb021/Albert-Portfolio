@@ -34,7 +34,7 @@ function App() {
   const [accentColor, setAccentColor]   = useState(() => localStorage.getItem('accent') ?? '#C5F037');
 
   useBGPTopology(canvasRef, accentColor);
-  const { rebuild } = useCursorSwarm(accentColor);
+  const { rebuild, deleteEverything } = useCursorSwarm(accentColor);
 
   // Sync CSS accent variable + persist
   useEffect(() => {
@@ -324,13 +324,22 @@ function App() {
                 <p className="chill-chat-msg">
                   queue is empty. want me to do it all again?
                 </p>
-                <button
-                  type="button"
-                  className="chill-chat-action"
-                  onClick={rebuild}
-                >
-                  ↺ rebuild everything
-                </button>
+                <div className="chill-chat-actions">
+                  <button
+                    type="button"
+                    className="chill-chat-action"
+                    onClick={rebuild}
+                  >
+                    ↺ rebuild everything
+                  </button>
+                  <button
+                    type="button"
+                    className="chill-chat-action"
+                    onClick={deleteEverything}
+                  >
+                    ✕ delete everything
+                  </button>
+                </div>
               </div>
               <ul className="chill-seats">
                 {CHILL_SEATS.map((seat) => (
