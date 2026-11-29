@@ -22,7 +22,7 @@
 }
 
 .chill-term {
-  width: min(258px, 100%);
+  width: min(340px, calc(100vw - 36px));
   overflow: hidden;
   border: 1px solid #35332d;
   border-radius: 0;
@@ -243,16 +243,8 @@
 
 /* ── AGENT·01 mini terminal (left corner) ── */
 .agent-terminal {
-  position: fixed;
-  left: 18px;
-  bottom: 52px;
-  z-index: 60;
-  width: 236px;
   overflow: hidden;
-  border: 1px solid #35332d;
-  border-radius: 0;
-  background: #1b1a17;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  border-top: 1px solid #35332d;
 }
 
 .agent-terminal-bar {
@@ -274,8 +266,8 @@
 }
 
 .agent-terminal-body {
-  padding: 6px 9px 8px;
-  min-height: 92px;
+  padding: 4px 9px 6px;
+  min-height: 0;
   font-family: var(--body-font);
   font-size: 0.6rem;
   line-height: 1.45;
@@ -300,12 +292,8 @@
 
 /* ── AGENT·02 ⇄ AGENT·03 token-burning chat (right corner, above the room) ── */
 .agent-chat {
-  width: 258px;
   overflow: hidden;
-  border: 1px solid #35332d;
-  border-radius: 0;
-  background: #1b1a17;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  border-top: 1px solid #35332d;
 }
 
 .agent-chat-head {
@@ -332,6 +320,8 @@
   flex-direction: column;
   gap: 5px;
   padding: 7px 9px;
+  max-height: 104px;
+  overflow: hidden;
 }
 
 .agent-chat-msg {

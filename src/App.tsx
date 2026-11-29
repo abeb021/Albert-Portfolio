@@ -310,9 +310,7 @@ function App() {
             </div>
           </section>
 
-          <AgentOneTerminal />
           <div className="chill-stack">
-            <AgentsChat />
             <section id="chill" className="chill-section" aria-label="Chill room">
               <div className="chill-term">
                 <div className="chill-term-bar">
@@ -340,6 +338,8 @@ function App() {
                       delete everything
                     </button>
                   </div>
+                  <AgentOneTerminal />
+                  <AgentsChat />
                   <ul className="chill-seats">
                     {CHILL_SEATS.map((seat) => (
                       <li className="chill-seat" key={seat} aria-hidden="true" />
