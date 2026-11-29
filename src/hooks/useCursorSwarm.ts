@@ -26,21 +26,25 @@ const DELETE_COMMAND = 'sudo rm -rf';
 /** How long the first agent takes to fly to the middle of the screen, ms. */
 const DELETE_FLIGHT_MS = 800;
 
-/** Where the glyph's visual centre sits relative to the cursor anchor. */
-const CLAUDE_OFFSET = { x: 8, y: 9 };
+/** Where the sprite's visual centre sits relative to the cursor anchor. */
+const CLAUDE_OFFSET = { x: 17, y: 18 };
+/** The little Claude character used as the agent cursor (public/clawd.gif). */
+const CLAW_PICTURE = 'clawd.gif';
 
 /**
- * Swap the library's pointer arrow for the actual Claude mark
- * (public/claude.svg, taken from the Simple Icons pack). The span is
- * masked by that file and filled with the agent colour via --c.
+ * Swap the library's pointer arrow for the Clawd character sprite — the
+ * animated sticker from the clawd-stickers pack (CC BY-NC-SA 4.0).
  */
 const applyClaudeCursors = (instance: CursorSwarmInstance | null) => {
   if (!instance) return;
   instance.agents.forEach((agent) => {
     const svg = agent.cur.querySelector('svg');
     if (!svg) return;
-    const glyph = document.createElement('span');
+    const glyph = document.createElement('img');
     glyph.className = 'cs-claude';
+    glyph.src = `${process.env.PUBLIC_URL ?? ''}/${CLAW_PICTURE}`;
+    glyph.alt = '';
+    glyph.draggable = false;
     glyph.setAttribute('aria-hidden', 'true');
     svg.replaceWith(glyph);
   });
