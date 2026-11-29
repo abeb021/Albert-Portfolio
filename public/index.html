@@ -17,6 +17,17 @@
     -->
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/terminal-svgrepo-com.svg" />
     <title>Albert Portfolio</title>
+    <!-- CursorSwarm — vendored from github.com/ZhengLinLei/cursor-swarm.js (MIT) -->
+    <style>html.cs-cloak body { visibility: hidden; }</style>
+    <script src="%PUBLIC_URL%/cursor-swarm.js"></script>
+    <script>
+      // Cloak the page until the swarm is ready: init() removes this class.
+      // The timeout is a fallback for when the library or the app never boots.
+      document.documentElement.classList.add('cs-cloak');
+      window.setTimeout(function () {
+        document.documentElement.classList.remove('cs-cloak');
+      }, 5000);
+    </script>
   </head>
   <body>
     <script src="%PUBLIC_URL%/shield.js"></script>

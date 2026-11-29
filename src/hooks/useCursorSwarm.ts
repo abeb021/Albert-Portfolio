@@ -1,0 +1,56 @@
+import { useEffect, useRef } from 'react';
+import type { CursorSwarmInstance, CursorSwarmOptions } from '../types/cursor-swarm';
+
+/** Elements animated by the site itself (hero caret, shell typewriter) or fixed chrome. */
+const SWARM_IGNORE = [
+  '.navbar',        // fixed nav: let it render immediately
+  '#canvas-container', // three.js background
+  '.tagline',       // the site has its own typewriter
+  '.prompt-body',   // the site has its own shell typewriter
+].join(', ');
+
+/**
+ * Boots the vendored CursorSwarm library (public/cursor-swarm.js) once the
+ * React tree is in the DOM, and recolors the agents whenever the accent
+ * swatch changes. No-ops gracefully when the library is missing
+ * (e.g. reduced motion visitors, or a failed script load).
+ */
+export function useCursorSwarm(accent: string) {
+  const swarmRef = useRef<CursorSwarmInstance | null>(null);
+
+  useEffect(() => {
+    const Ctor = window.CursorSwarm;
+    if (!Ctor) {
+      document.documentElement.classList.remove('cs-cloak');
+      return;
+    }
+
+    const options: CursorSwarmOptions = {
+      cursors: 3,
+      startPosition: 'corners',
+      palette: accent,
+      root: '#root',
+      ignore: SWARM_IGNORE,
+      deconstruct: true,
+      trigger: 0.88,
+      hud: true,
+      hudPosition: 'bottom-left',
+      respectReducedMotion: true,
+    };
+
+    const swarm = new Ctor(options);
+    swarmRef.current = swarm;
+    swarm.init();
+
+    return () => {
+      swarm.destroy();
+      swarmRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep the swarm in sync with the accent swatches.
+  useEffect(() => {
+    swarmRef.current?.setPalette(accent);
+  }, [accent]);
+}

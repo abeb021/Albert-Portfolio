@@ -6,6 +6,7 @@ import {
   projects, contact, navLinks, animationSettings,
 } from './config';
 import { useBGPTopology } from './hooks/useBGPTopology';
+import { useCursorSwarm } from './hooks/useCursorSwarm';
 
 const supportedStackIcons = new Set([
   'go', 'python', 'c++', 'java', 'grpc', 'apachekafka',
@@ -30,6 +31,7 @@ function App() {
   const [accentColor, setAccentColor]   = useState(() => localStorage.getItem('accent') ?? '#C5F037');
 
   useBGPTopology(canvasRef, accentColor);
+  useCursorSwarm(accentColor);
 
   // Sync CSS accent variable + persist
   useEffect(() => {

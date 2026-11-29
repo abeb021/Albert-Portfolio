@@ -2,6 +2,20 @@
 
 This project can be deployed to GitHub Pages using the `gh-pages` package. Follow these steps:
 
+## CursorSwarm effect
+
+The site loads [CursorSwarm](https://github.com/ZhengLinLei/cursor-swarm.js) — a swarm of
+agent cursors that builds the page as you scroll.
+
+- The library is vendored unmodified at `public/cursor-swarm.js` (MIT, see
+  `public/cursor-swarm.LICENSE.txt`) and loaded from `public/index.html`.
+- `src/hooks/useCursorSwarm.ts` boots it after React mounts, points it at `#root` and keeps the
+  agents' palette in sync with the accent swatches.
+- Elements with their own animation (the hero caret, the shell typewriter) and the fixed chrome
+  are excluded via the `ignore` option.
+- Visitors with `prefers-reduced-motion: reduce` get the plain page: the library stops itself and
+  the `html.cs-cloak` guard in `public/index.html` is released, so nothing is hidden.
+
 ## Prerequisites
 - You must have a GitHub account.
 - Your repository should be named `abeb.github.io` (which matches your GitHub Pages username repo for user/organization site).
