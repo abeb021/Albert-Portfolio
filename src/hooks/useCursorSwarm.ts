@@ -15,9 +15,7 @@ const BASE_SPEED = 0.45;
 /** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
 const MAX_BOOST = 7;
 
-/** Where a parked agent sits inside its break-room seat, px from the card's top-left. */
-const PARK_OFFSET = { x: 24, y: 22 };
-/** Per-frame easing while gliding into the chill zone (before sticking). */
+/** Per-frame easing while gliding into the chill room (before sticking). */
 const PARK_EASE = 0.14;
 /** Upper bound for the glide: after this the agents stick, no trailing. */
 const PARK_MAX_GLIDE_MS = 700;
@@ -68,18 +66,18 @@ export function useCursorSwarm(accent: string) {
     swarmRef.current = swarm;
     swarm.init();
 
-    // ── clocking out: glide the agents into the chill zone ──
+    // ── clocking out: glide the agents into the chill room ──
     let rafId = 0;
     let parked = false;
 
-    const glideToChillZone = () => {
-      const cards = Array.from(
-        document.querySelectorAll<HTMLElement>('#chill .chill-agent'),
+    const glideToChillRoom = () => {
+      const seats = Array.from(
+        document.querySelectorAll<HTMLElement>('#chill .chill-seat'),
       );
-      if (!cards.length) return;
+      if (!seats.length) return;
 
-      const targets = swarm.agents.map((_, index) => cards[index % cards.length]);
-      // Per-agent: once it has arrived it is glued to its card, so scrolling
+      const targets = swarm.agents.map((_, index) => seats[index % seats.length]);
+      // Per-agent: once it has arrived it is glued to its seat, so scrolling
       // drags it along exactly — no trailing wave, no delayed catch-up.
       const stuck = swarm.agents.map(() => false);
       const startedAt = performance.now();
@@ -91,11 +89,12 @@ export function useCursorSwarm(accent: string) {
         }
         const gliding = performance.now() - startedAt < PARK_MAX_GLIDE_MS;
         swarm.agents.forEach((agent, index) => {
-          const card = targets[index];
-          if (!card || !agent.cur) return;
-          const rect = card.getBoundingClientRect();
-          const targetX = rect.left + PARK_OFFSET.x;
-          const targetY = rect.top + PARK_OFFSET.y;
+          const seat = targets[index];
+          if (!seat || !agent.cur) return;
+          const rect = seat.getBoundingClientRect();
+          // arrow tip lands in the middle of the empty seat
+          const targetX = rect.left + rect.width / 2;
+          const targetY = rect.top + rect.height / 2;
 
           if (gliding && !stuck[index]) {
             agent.x += (targetX - agent.x) * PARK_EASE;
@@ -104,7 +103,7 @@ export function useCursorSwarm(accent: string) {
               stuck[index] = true;
             }
           } else {
-            // arrived (or out of glide time): stick to the card
+            // arrived (or out of glide time): stick to the seat
             stuck[index] = true;
             agent.x = targetX;
             agent.y = targetY;
@@ -123,7 +122,7 @@ export function useCursorSwarm(accent: string) {
     const parkAgents = () => {
       if (parked || rafId) return;
       parked = true;
-      glideToChillZone();
+      glideToChillRoom();
     };
 
     swarm.on('done', parkAgents);

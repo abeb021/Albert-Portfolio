@@ -23,12 +23,8 @@ const categoryDescriptions: Record<string, string> = {
   devopsAndTools: 'Containerization, automation, and daily dev environment.',
 };
 
-// ── Agent break room: the easter egg where the build agents clock out ──
-const chillAgents = [
-  { seat: 'seat 01', role: 'layout', state: 'staring at the footer' },
-  { seat: 'seat 02', role: 'type',   state: 'out of copy' },
-  { seat: 'seat 03', role: 'media',  state: 'afk, brb' },
-];
+// ── Agent chill room: a dim easter egg where the build agents cool off ──
+const CHILL_SEATS = ['seat-1', 'seat-2', 'seat-3'];
 
 function App() {
   const canvasRef       = useRef<HTMLDivElement>(null);
@@ -313,32 +309,14 @@ function App() {
             </div>
           </section>
 
-          <section id="chill" className="chill-section" aria-label="Agent break room">
+          <section id="chill" className="chill-section" aria-label="Chill room">
             <div className="chill-room">
-              <span className="chill-tape" aria-hidden="true" />
-              <div className="chill-room-header">
-                <span className="chill-room-sign">break room</span>
-                <span className="chill-room-sub">agents only · no standups · no deploys</span>
-              </div>
-              <p className="chill-note">
-                You found the break room. Nothing to build down here — the swarm clocks
-                out after the last section and hangs around until the next deploy.
-                Pull up a cursor.
-              </p>
-              <ul className="chill-agents">
-                {chillAgents.map((agent) => (
-                  <li className="chill-agent" key={agent.seat}>
-                    <span className="chill-seat" aria-hidden="true" />
-                    <span className="chill-agent-tag">{agent.seat}</span>
-                    <span className="chill-agent-role">{agent.role} dept</span>
-                    <span className="chill-agent-state">{agent.state}</span>
-                  </li>
+              <span className="chill-word">chilling</span>
+              <ul className="chill-seats">
+                {CHILL_SEATS.map((seat) => (
+                  <li className="chill-seat" key={seat} aria-hidden="true" />
                 ))}
               </ul>
-              <p className="chill-caption">
-                <span className="chill-caret" aria-hidden="true" />
-                queue 0 · coffee going stale · vibes steady
-              </p>
             </div>
           </section>
         </main>
