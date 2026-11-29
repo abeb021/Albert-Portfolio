@@ -23,6 +23,22 @@ const categoryDescriptions: Record<string, string> = {
   devopsAndTools: 'Containerization, automation, and daily dev environment.',
 };
 
+// ── Agent chill zone: where the build agents clock out ──
+const chillRibbon = [
+  'no pending jobs',
+  'queue empty',
+  'coffee break',
+  'vibes steady',
+  'nothing left to build',
+  'all agents idle',
+];
+
+const chillAgents = [
+  { name: 'AGENT·01', role: 'layout', state: 'currently: staring at the footer' },
+  { name: 'AGENT·02', role: 'type',   state: 'currently: out of copy' },
+  { name: 'AGENT·03', role: 'media',  state: 'currently: afk, brb' },
+];
+
 function App() {
   const canvasRef       = useRef<HTMLDivElement>(null);
   const hasTyped        = useRef(false);
@@ -303,6 +319,41 @@ function App() {
                   </div>
                 </a>
               ))}
+            </div>
+          </section>
+
+          <section id="chill" className="chill-section">
+            <h2>Chill Zone</h2>
+            <p className="chill-sub">
+              Queue empty, nothing left to build. The agents clock out here
+              and let the footer breathe.
+            </p>
+            <div className="chill-zone">
+              <div className="chill-marquee" data-cs-ignore aria-hidden="true">
+                <div className="chill-marquee-track">
+                  {chillRibbon.concat(chillRibbon).map((item, index) => (
+                    <span key={`${item}-${index}`}>{item}</span>
+                  ))}
+                </div>
+              </div>
+              <ul className="chill-agents">
+                {chillAgents.map((agent) => (
+                  <li className="chill-agent" key={agent.name}>
+                    <span className="chill-agent-cursor" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M3 2l7.6 19.2 2.7-8 7.9-2.8z" />
+                      </svg>
+                    </span>
+                    <span className="chill-agent-tag">{agent.name}</span>
+                    <span className="chill-agent-role">{agent.role}</span>
+                    <span className="chill-agent-state">{agent.state}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="chill-caption">
+                <span className="chill-caret" aria-hidden="true" />
+                queue 0 · agents idle · nothing to type
+              </p>
             </div>
           </section>
         </main>
