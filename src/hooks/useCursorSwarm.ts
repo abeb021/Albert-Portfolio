@@ -16,8 +16,10 @@ const MAX_BOOST = 7;
 
 /** Where a parked agent sits inside its chill-zone card, px from the card's top-left. */
 const PARK_OFFSET = { x: 22, y: 20 };
-/** Per-frame easing for the glide into the chill zone. */
+/** Per-frame easing while gliding into the chill zone (before sticking). */
 const PARK_EASE = 0.14;
+/** Upper bound for the glide: after this the agents stick, no trailing. */
+const PARK_MAX_GLIDE_MS = 700;
 
 /**
  * Boots the vendored CursorSwarm library (public/cursor-swarm.js) once the
@@ -76,21 +78,37 @@ export function useCursorSwarm(accent: string) {
       if (!cards.length) return;
 
       const targets = swarm.agents.map((_, index) => cards[index % cards.length]);
+      // Per-agent: once it has arrived it is glued to its card, so scrolling
+      // drags it along exactly — no trailing wave, no delayed catch-up.
+      const stuck = swarm.agents.map(() => false);
+      const startedAt = performance.now();
 
       const frame = () => {
         if (swarm.state !== 'running' && swarm.state !== 'paused') {
           rafId = 0;
           return;
         }
+        const gliding = performance.now() - startedAt < PARK_MAX_GLIDE_MS;
         swarm.agents.forEach((agent, index) => {
           const card = targets[index];
           if (!card || !agent.cur) return;
           const rect = card.getBoundingClientRect();
           const targetX = rect.left + PARK_OFFSET.x;
           const targetY = rect.top + PARK_OFFSET.y;
-          // the card may have left the viewport: keep the cursor glued to it
-          agent.x += (targetX - agent.x) * PARK_EASE;
-          agent.y += (targetY - agent.y) * PARK_EASE;
+
+          if (gliding && !stuck[index]) {
+            agent.x += (targetX - agent.x) * PARK_EASE;
+            agent.y += (targetY - agent.y) * PARK_EASE;
+            if (Math.abs(targetX - agent.x) < 2 && Math.abs(targetY - agent.y) < 2) {
+              stuck[index] = true;
+            }
+          } else {
+            // arrived (or out of glide time): stick to the card
+            stuck[index] = true;
+            agent.x = targetX;
+            agent.y = targetY;
+          }
+
           agent.cur.style.transform = `translate(${agent.x - 3}px,${agent.y - 2}px)`;
           agent.cur.classList.toggle('cs-flip', agent.x > window.innerWidth - 110);
           // no work left — keep the name tag readable instead of the dim look
