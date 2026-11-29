@@ -7,6 +7,7 @@ const SWARM_IGNORE = [
   '#canvas-container', // three.js background
   '.tagline',       // the site has its own typewriter
   '.prompt-body',   // the site has its own shell typewriter
+  '.chill-section', // break-room easter egg: never built, always waiting
 ].join(', ');
 
 /** Deliberate, readable pace while the visitor is just looking at the page. */
@@ -14,8 +15,8 @@ const BASE_SPEED = 0.45;
 /** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
 const MAX_BOOST = 7;
 
-/** Where a parked agent sits inside its chill-zone card, px from the card's top-left. */
-const PARK_OFFSET = { x: 22, y: 20 };
+/** Where a parked agent sits inside its break-room seat, px from the card's top-left. */
+const PARK_OFFSET = { x: 24, y: 22 };
 /** Per-frame easing while gliding into the chill zone (before sticking). */
 const PARK_EASE = 0.14;
 /** Upper bound for the glide: after this the agents stick, no trailing. */

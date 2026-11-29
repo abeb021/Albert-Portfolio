@@ -1,143 +1,163 @@
-/* ── AGENT CHILL ZONE ──
-   Where the build agents clock out: no jobs left, nothing to type,
-   just a couple of cursors hanging around until the next deploy. */
+/* ── AGENT BREAK ROOM ──
+   Easter egg at the bottom of the page: deliberately NOT in the site's
+   palette or typography. A warm paper note where the swarm clocks out —
+   the build agents never construct this room, they just hang out in it.
+   Everything here is scoped to .chill-* so the rest of the site is untouched. */
 
-.chill-zone {
+.chill-section {
+  padding: 44px 0 56px;
+}
+
+.chill-room {
   position: relative;
-  border: 1px dashed var(--border-h);
+  padding: 44px 44px 30px;
+  border: 1px solid #e2d2ae;
+  border-radius: 3px;
   background:
-    linear-gradient(180deg, var(--ac-fill), transparent 72%),
-    radial-gradient(120% 90% at 50% 0%, var(--ac-fill), transparent 60%);
-  padding: 22px;
-  overflow: hidden;
+    repeating-linear-gradient(
+      135deg,
+      rgba(120, 96, 62, 0.05) 0 1px,
+      transparent 1px 15px
+    ),
+    #f4ead2;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  color: #2b2318;
+  transform: rotate(-0.35deg);
 }
 
-.chill-sub {
-  max-width: 64ch;
-  margin: -18px 0 22px;
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+/* strip of tape holding the note to the page */
+.chill-tape {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 190px;
+  height: 34px;
+  transform: translateX(-50%) rotate(-2.2deg);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
 }
 
-/* ── running status ribbon ── */
-.chill-marquee {
-  overflow: hidden;
-  margin: -22px -22px 22px;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--border);
-  font-family: var(--body-font);
-  font-size: 0.56rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--accent);
-  opacity: 0.72;
-  white-space: nowrap;
-}
-
-.chill-marquee-track {
+.chill-room-header {
   display: flex;
-  width: max-content;
-  animation: chill-marquee 26s linear infinite;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
 }
 
-.chill-marquee-track span {
-  padding-right: 42px;
+.chill-room-sign {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #2b2318;
 }
 
-.chill-marquee-track span::before {
-  content: '·';
-  margin-right: 42px;
-  color: var(--muted);
+.chill-room-sub {
+  font-family: var(--body-font);
+  font-size: 0.54rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7a6a52;
 }
 
-@keyframes chill-marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+.chill-note {
+  max-width: 62ch;
+  margin: 0 0 26px;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #4a3d2c;
 }
 
-/* ── off-duty agents ── */
+/* ── seats (where the real cursors park) ── */
 .chill-agents {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 0 0 18px;
+  gap: 14px;
+  margin: 0 0 20px;
   padding: 0;
 }
 
 .chill-agent {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 14px 14px 42px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.015);
-  transition: border-color var(--transition), background var(--transition);
+  padding: 34px 16px 14px;
+  border: 1px dashed rgba(43, 35, 24, 0.32);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .chill-agent:hover {
-  border-color: var(--ac-border);
-  background: var(--ac-fill);
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(43, 35, 24, 0.45);
 }
 
-.chill-agent-cursor {
+/* empty seat marker — the agent cursor itself lands on top of it */
+.chill-seat {
   position: absolute;
-  top: 13px;
-  left: 13px;
-  width: 16px;
-  height: 16px;
-  color: var(--accent);
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
-}
-
-.chill-agent-cursor svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
+  top: 10px;
+  left: 12px;
+  width: 26px;
+  height: 26px;
+  border: 1px dashed rgba(43, 35, 24, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .chill-agent-tag {
+  display: block;
   font-family: var(--body-font);
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text);
+  color: #2b2318;
 }
 
 .chill-agent-role {
-  font-size: 0.52rem;
+  display: block;
+  margin-top: 2px;
+  font-family: var(--body-font);
+  font-size: 0.5rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: #a9642f;
 }
 
 .chill-agent-state {
-  font-size: 0.62rem;
-  color: var(--muted);
+  display: block;
+  margin-top: 6px;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: #5c4c37;
 }
 
-/* ── footer line ── */
+/* ── footer of the note ── */
 .chill-caption {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 0;
   font-family: var(--body-font);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #8a795e;
 }
 
 .chill-caret {
   flex-shrink: 0;
-  width: 7px;
-  height: 14px;
-  background: var(--accent);
+  width: 6px;
+  height: 13px;
+  background: #c8551f;
   animation: chill-blink 1.1s steps(1) infinite;
 }
 
@@ -146,12 +166,11 @@
 }
 
 @media (max-width: 768px) {
-  .chill-zone { padding: 16px; }
-  .chill-marquee { margin: -16px -16px 16px; }
+  .chill-room { padding: 34px 18px 22px; }
+  .chill-room-sign { font-size: 1.6rem; }
   .chill-agents { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chill-marquee-track { animation: none; }
   .chill-caret { animation: none; }
 }
