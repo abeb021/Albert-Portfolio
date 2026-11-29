@@ -31,7 +31,9 @@ export function useCursorSwarm(accent: string) {
       palette: accent,
       root: '#root',
       ignore: SWARM_IGNORE,
-      deconstruct: true,
+      // Once an element is built it stays built: scrolling back up must not
+      // make the agents take the page apart again.
+      deconstruct: false,
       trigger: 0.88,
       hud: true,
       hudPosition: 'bottom-left',
