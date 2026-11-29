@@ -22,7 +22,7 @@ const PARK_EASE = 0.14;
 const PARK_MAX_GLIDE_MS = 700;
 
 /** The sticker finishes a touch before its full loop, then the TTY takes over. */
-const RM_PLAY_MS = 4800;
+const RM_PLAY_MS = 4170;
 /** How long the agent visibly grows before the rmrf sticker starts, ms. */
 const RM_GROW_MS = 900;
 /** How long the first agent takes to fly to the middle of the screen, ms. */
