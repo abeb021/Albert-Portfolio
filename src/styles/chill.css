@@ -21,6 +21,32 @@
   padding: 0;
 }
 
+.chill-close {
+  margin-left: 8px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #8f8a80;
+  font-family: var(--body-font);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.chill-close:hover {
+  color: #d97757;
+}
+
+/* closed on desktop: the window slides off to the right */
+.chill-stack {
+  transition: transform 0.3s ease;
+}
+
+.chill-stack:not(.is-open) {
+  transform: translateX(calc(100% + 40px));
+}
+
 .chill-term {
   width: min(340px, calc(100vw - 36px));
   overflow: hidden;
@@ -189,55 +215,61 @@
   overflow: hidden;
 }
 
-/* ── mobile: the room hides off-screen and slides in from the right ── */
+/* ── the "agents" side tab toggles the room on every screen ── */
 .chill-tab {
-  display: none;
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 7px;
+  border: 1px solid #35332d;
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  background: #23221e;
+  color: #d97757;
+  font-family: var(--body-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.15s ease, font-size 0.15s ease;
 }
 
+.chill-tab-label {
+  writing-mode: vertical-rl;
+}
+
+.chill-tab:hover {
+  color: #f2eee6;
+}
+
+.chill-tab.is-open {
+  color: #f2eee6;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+/* ── phones: the room parks off-screen and slides up from the bottom ── */
 @media (max-width: 768px) {
-  .chill-tab {
-    position: fixed;
-    right: 0;
-    top: 50%;
-    z-index: 61;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 7px;
-    border: 1px solid #35332d;
-    border-right: 0;
-    border-radius: 6px 0 0 6px;
-    background: #23221e;
-    color: #d97757;
-    font-family: var(--body-font);
-    font-size: 0.6rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transform: translateY(-50%);
-  }
-
-  .chill-tab-label {
-    writing-mode: vertical-rl;
-  }
-
-  .chill-tab.is-open {
-    right: calc(min(340px, 100vw - 36px) + 10px);
-    border: 1px solid #35332d;
-    border-radius: 6px;
-    color: #f2eee6;
-    font-size: 1rem;
-    letter-spacing: 0;
-  }
-
   .chill-stack {
+    left: 10px;
     right: 10px;
-    bottom: 14px;
-    transform: translateX(calc(100% + 30px));
-    transition: transform 0.3s ease;
+    bottom: 10px;
+  }
+
+  .chill-stack:not(.is-open) {
+    transform: translateY(calc(100% + 40px));
   }
 
   .chill-stack.is-open {
-    transform: translateX(0);
+    transform: none;
+  }
+
+  .chill-term {
+    width: 100%;
   }
 }

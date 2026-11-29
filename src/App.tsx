@@ -31,7 +31,7 @@ function App() {
   const hasTyped        = useRef(false);
   const hasTypedShell   = useRef(false);
   const [showArchLine, setShowArchLine] = useState(false);
-  const [chillOpen, setChillOpen] = useState(false);
+  const [chillOpen, setChillOpen] = useState(() => !window.matchMedia('(max-width: 768px)').matches);
   const [accentColor, setAccentColor]   = useState(() => localStorage.getItem('accent') ?? '#C5F037');
 
   useBGPTopology(canvasRef, accentColor);
@@ -318,7 +318,7 @@ function App() {
             aria-label={chillOpen ? 'Close chill room' : 'Open chill room'}
             onClick={() => setChillOpen((open) => !open)}
           >
-            <span className="chill-tab-label">{chillOpen ? '×' : 'chill'}</span>
+            <span className="chill-tab-label">{chillOpen ? '×' : 'agents'}</span>
           </button>
           <div className={`chill-stack${chillOpen ? ' is-open' : ''}`}>
             <section id="chill" className="chill-section" aria-label="Chill room">
@@ -326,6 +326,14 @@ function App() {
                 <div className="chill-term-bar">
                   <span className="chill-term-title">chill room</span>
                   <span className="chill-term-sub">chilling</span>
+                  <button
+                    type="button"
+                    className="chill-close"
+                    aria-label="Close chill room"
+                    onClick={() => setChillOpen(false)}
+                  >
+                    ×
+                  </button>
                 </div>
                 <div className="chill-term-body">
                   <div className="chill-cmd-line">
