@@ -8,7 +8,7 @@ import { useCursorSwarm } from './hooks/useCursorSwarm';
 
 const supportedStackIcons = new Set([
   'go', 'python', 'c++', 'java', 'grpc', 'apachekafka',
-  'postgresql', 'redis', 'mongodb', 'docker', 'githubactions',
+  'postgresql', 'redis', 'mongodb', 'docker', 'kubernetes', 'githubactions',
   'linux', 'git', 'bash', 'jwt',
 ]);
 

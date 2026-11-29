@@ -58,6 +58,7 @@ export const techStack: Record<string, TechItem[]> = {
   ],
   devopsAndTools: [
     { name: "Docker", icon: "docker" },
+    { name: "Kubernetes", icon: "kubernetes" },
     { name: "Linux", icon: "linux" },
     { name: "Git", icon: "git" },
     { name: "Bash", icon: "bash" },
