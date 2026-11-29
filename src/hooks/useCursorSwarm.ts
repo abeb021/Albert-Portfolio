@@ -177,6 +177,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         line.className = 'chill-tty-line';
         line.textContent = text;
         screen.appendChild(line);
+        screen.scrollTop = screen.scrollHeight;
         return line;
       };
 
@@ -208,11 +209,13 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         caret.className = 'chill-tty-caret';
         promptLine.append(label, typed, caret);
         screen.appendChild(promptLine);
+        screen.scrollTop = screen.scrollHeight;
         renderPrompt();
       };
 
       const freeze = (text: string) => {
         promptLine?.remove();
+        promptLine = null;
         makeLine(text);
       };
 
@@ -256,37 +259,28 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       };
 
       let donutRaf = 0;
-      let donutFinished = false;
+      let donutActive = false;
+      let skipDonut: (() => void) | null = null;
 
       const startDonut = () => {
-        detachInput();
-        screen.replaceChildren();
+        if (donutActive) return;
+        donutActive = true;
         const pre = document.createElement('pre');
         pre.className = 'chill-tty-donut';
         screen.appendChild(pre);
-
-        const stop = () => {
-          if (donutRaf) window.cancelAnimationFrame(donutRaf);
-          donutRaf = 0;
-        };
+        screen.scrollTop = screen.scrollHeight;
 
         const finish = () => {
-          if (donutFinished) return;
-          donutFinished = true;
-          stop();
-          document.removeEventListener('keydown', onDonutKey);
-          screen.removeEventListener('click', onDonutClick);
-          ttyCancelDonut = null;
+          if (!donutActive) return;
+          donutActive = false;
+          skipDonut = null;
+          if (donutRaf) window.cancelAnimationFrame(donutRaf);
+          donutRaf = 0;
           pre.remove();
-          makeLine('login successful — rebuilding the site…');
-          ttyTimers.push(window.setTimeout(() => rebootFromLogin(), 700));
+          // a terminal stays a terminal: back to the login prompt
+          makeLine(`abeb login: ${TTY_USER}`);
+          mountPrompt();
         };
-
-        const onDonutKey = (event: KeyboardEvent) => {
-          event.preventDefault();
-          finish();
-        };
-        const onDonutClick = () => finish();
 
         const startedAt = performance.now();
         const tick = (now: number) => {
@@ -300,12 +294,12 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         };
         donutRaf = window.requestAnimationFrame(tick);
 
-        document.addEventListener('keydown', onDonutKey);
-        screen.addEventListener('click', onDonutClick);
+        skipDonut = finish;
         ttyCancelDonut = () => {
-          stop();
-          document.removeEventListener('keydown', onDonutKey);
-          screen.removeEventListener('click', onDonutClick);
+          donutActive = false;
+          skipDonut = null;
+          if (donutRaf) window.cancelAnimationFrame(donutRaf);
+          donutRaf = 0;
         };
       };
 
@@ -346,6 +340,11 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       };
 
       const onKeyDown = (event: KeyboardEvent) => {
+        if (donutActive) {
+          event.preventDefault();
+          skipDonut?.();
+          return;
+        }
         // let the browser handle paste shortcuts; they fire a paste event
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === 'Enter') {
@@ -365,10 +364,20 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
 
       const onPaste = (event: ClipboardEvent) => {
         event.preventDefault();
+        if (donutActive) {
+          skipDonut?.();
+          return;
+        }
         appendPasted(event.clipboardData?.getData('text') ?? '');
       };
 
-      const onClick = () => probe.focus({ preventScroll: true });
+      const onClick = () => {
+        if (donutActive) {
+          skipDonut?.();
+          return;
+        }
+        probe.focus({ preventScroll: true });
+      };
 
       const detachInput = () => {
         document.removeEventListener('keydown', onKeyDown);
@@ -385,12 +394,6 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       document.addEventListener('paste', onPaste);
       screen.addEventListener('click', onClick);
       ttyCleanup = detachInput;
-    };
-
-    const rebootFromLogin = () => {
-      hideLoginScreen();
-      jumpToTop();
-      start();
     };
 
     // ── lifecycle ──
