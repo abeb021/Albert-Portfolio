@@ -144,12 +144,18 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     };
 
     // ── the TTY the site is left on after "sudo rm -rf" ──
+    const TTY_USER = 'abeb021';
+    const TTY_PASSWORD = 's3cr3t_v4lu3';
+
     let tty: HTMLDivElement | null = null;
     let ttyCleanup: (() => void) | null = null;
+    let ttyTimers: number[] = [];
 
     const hideLoginScreen = () => {
       if (ttyCleanup) ttyCleanup();
       ttyCleanup = null;
+      ttyTimers.forEach((id) => window.clearTimeout(id));
+      ttyTimers = [];
       if (tty) {
         tty.remove();
         tty = null;
@@ -160,25 +166,117 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       hideLoginScreen();
       const screen = document.createElement('div');
       screen.className = 'chill-tty';
-      screen.innerHTML =
-        '<div class="chill-tty-kernel">Arch Linux 6.14.2-arch1-1 (tty1)</div>' +
-        '<div class="chill-tty-login"><span>abeb login:</span><span class="chill-tty-caret"></span></div>';
-      document.body.appendChild(screen);
-      tty = screen;
 
-      // the login prompt is the way back: enter or click reboots the site
+      const makeLine = (text = '') => {
+        const line = document.createElement('div');
+        line.className = 'chill-tty-line';
+        line.textContent = text;
+        screen.appendChild(line);
+        return line;
+      };
+
+      makeLine('Arch Linux 6.14.2-arch1-1 (tty1)');
+      makeLine(' ');
+
+      // live prompt line: label + (echoed) input + caret
+      let promptLine: HTMLDivElement | null = null;
+      let label: HTMLSpanElement;
+      let typed: HTMLSpanElement;
+
+      const mountPrompt = () => {
+        promptLine?.remove();
+        promptLine = document.createElement('div');
+        promptLine.className = 'chill-tty-line';
+        label = document.createElement('span');
+        label.className = 'chill-tty-label';
+        typed = document.createElement('span');
+        typed.className = 'chill-tty-input';
+        const caret = document.createElement('span');
+        caret.className = 'chill-tty-caret';
+        promptLine.append(label, typed, caret);
+        screen.appendChild(promptLine);
+        renderPrompt();
+      };
+
+      let phase: 'login' | 'password' = 'login';
+      let buffer = '';
+
+      const renderPrompt = () => {
+        label.textContent = phase === 'login' ? 'abeb login: ' : 'Password: ';
+        typed.textContent = phase === 'login' ? buffer : '';
+      };
+
+      const freeze = (text: string) => {
+        promptLine?.remove();
+        makeLine(text);
+      };
+
+      const fail = () => {
+        freeze(`Password: `);
+        makeLine('Login incorrect');
+        phase = 'login';
+        buffer = '';
+        mountPrompt();
+      };
+
+      const succeed = () => {
+        freeze('Password: ');
+        makeLine(`Last login: ${new Date().toDateString()} from tty1`);
+        makeLine('login successful — rebuilding the site…');
+        ttyTimers.push(window.setTimeout(() => rebootFromLogin(), 900));
+      };
+
+      const submit = () => {
+        const value = buffer;
+        buffer = '';
+        if (phase === 'login') {
+          freeze(`abeb login: ${value}`);
+          if (value !== TTY_USER) {
+            makeLine('Login incorrect');
+            mountPrompt();
+            return;
+          }
+          phase = 'password';
+          mountPrompt();
+          return;
+        }
+        if (value === TTY_PASSWORD) succeed();
+        else fail();
+      };
+
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Enter' || event.key === ' ') {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === 'Enter') {
           event.preventDefault();
-          rebootFromLogin();
+          submit();
+          return;
+        }
+        if (event.key === 'Backspace') {
+          event.preventDefault();
+          if (phase === 'login' && buffer) {
+            buffer = buffer.slice(0, -1);
+            renderPrompt();
+          }
+          return;
+        }
+        if (event.key.length === 1 && buffer.length < 64) {
+          event.preventDefault();
+          if (phase === 'login') {
+            buffer += event.key;
+            renderPrompt();
+          } else if (phase === 'password') {
+            buffer += event.key;
+          }
         }
       };
-      const onClick = () => rebootFromLogin();
+
+      document.body.appendChild(screen);
+      tty = screen;
+      mountPrompt();
+
       document.addEventListener('keydown', onKeyDown);
-      screen.addEventListener('click', onClick);
       ttyCleanup = () => {
         document.removeEventListener('keydown', onKeyDown);
-        screen.removeEventListener('click', onClick);
       };
     };
 

@@ -174,9 +174,13 @@
   user-select: none;
 }
 
-.chill-tty-login {
+.chill-tty-line {
   display: block;
-  margin-top: 1.45em;
+}
+
+.chill-tty-label,
+.chill-tty-input {
+  color: #c9c9c9;
 }
 
 .chill-tty-caret {
