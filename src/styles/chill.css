@@ -216,3 +216,15 @@
   .chill-rm-prompt .caret,
   .chill-tty-caret { animation: none; }
 }
+
+/* ── the spinning donut on a successful login (donut.c, a1k0n.net) ── */
+.chill-tty-donut {
+  display: block;
+  margin: 0;
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace;
+  font-size: clamp(5px, 1.1vw, 15px);
+  line-height: 1.15;
+  white-space: pre;
+  color: #c9c9c9;
+  overflow: hidden;
+}

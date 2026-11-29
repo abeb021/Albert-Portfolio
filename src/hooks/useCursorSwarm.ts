@@ -150,8 +150,13 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     let tty: HTMLDivElement | null = null;
     let ttyCleanup: (() => void) | null = null;
     let ttyTimers: number[] = [];
+    let ttyCancelDonut: (() => void) | null = null;
 
     const hideLoginScreen = () => {
+      if (ttyCancelDonut) {
+        ttyCancelDonut();
+        ttyCancelDonut = null;
+      }
       if (ttyCleanup) ttyCleanup();
       ttyCleanup = null;
       ttyTimers.forEach((id) => window.clearTimeout(id));
@@ -211,6 +216,99 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         makeLine(text);
       };
 
+      // ── spinning donut: the classic donut.c torus (Andy Sloane, a1k0n.net) ──
+      const DONUT_CHARS = '.,-~:;=!*#$@';
+      const DONUT_COLS = 80;
+      const DONUT_ROWS = 24;
+      const DONUT_SECONDS = 6.5;
+
+      const renderDonut = (rotationA: number, rotationB: number): string => {
+        const pixels: string[] = new Array(DONUT_COLS * DONUT_ROWS).fill(' ');
+        const zbuf: number[] = new Array(DONUT_COLS * DONUT_ROWS).fill(0);
+        for (let j = 0; j < 6.283; j += 0.07) {
+          for (let i = 0; i < 6.283; i += 0.02) {
+            const c = Math.sin(i);
+            const d = Math.cos(j);
+            const e = Math.sin(rotationA);
+            const f = Math.sin(j);
+            const g = Math.cos(rotationA);
+            const h = d + 2;
+            const D = 1 / (c * h * e + f * g + 5);
+            const l = Math.cos(i);
+            const m = Math.cos(rotationB);
+            const n = Math.sin(rotationB);
+            const t = c * h * g - f * e;
+            const x = Math.floor(40 + 30 * D * (l * h * m - t * n));
+            const y = Math.floor(12 + 15 * D * (l * h * n + t * m));
+            const o = x + DONUT_COLS * y;
+            const N = 8 * ((f * e - c * d * g) * m - c * d * e - f * g - l * d * n);
+            if (x >= 0 && y >= 0 && x < DONUT_COLS && y < DONUT_ROWS && D > zbuf[o]) {
+              zbuf[o] = D;
+              pixels[o] = DONUT_CHARS[Math.max(0, Math.min(DONUT_CHARS.length - 1, Math.round(N)))];
+            }
+          }
+        }
+        let text = '';
+        for (let row = 0; row < DONUT_ROWS; row++) {
+          text += pixels.slice(row * DONUT_COLS, (row + 1) * DONUT_COLS).join('') + '\n';
+        }
+        return text;
+      };
+
+      let donutRaf = 0;
+      let donutFinished = false;
+
+      const startDonut = () => {
+        detachInput();
+        screen.replaceChildren();
+        const pre = document.createElement('pre');
+        pre.className = 'chill-tty-donut';
+        screen.appendChild(pre);
+
+        const stop = () => {
+          if (donutRaf) window.cancelAnimationFrame(donutRaf);
+          donutRaf = 0;
+        };
+
+        const finish = () => {
+          if (donutFinished) return;
+          donutFinished = true;
+          stop();
+          document.removeEventListener('keydown', onDonutKey);
+          screen.removeEventListener('click', onDonutClick);
+          ttyCancelDonut = null;
+          pre.remove();
+          makeLine('login successful — rebuilding the site…');
+          ttyTimers.push(window.setTimeout(() => rebootFromLogin(), 700));
+        };
+
+        const onDonutKey = (event: KeyboardEvent) => {
+          event.preventDefault();
+          finish();
+        };
+        const onDonutClick = () => finish();
+
+        const startedAt = performance.now();
+        const tick = (now: number) => {
+          const seconds = (now - startedAt) / 1000;
+          pre.textContent = renderDonut(seconds * 0.9, seconds * 0.45);
+          if (seconds >= DONUT_SECONDS) {
+            finish();
+            return;
+          }
+          donutRaf = window.requestAnimationFrame(tick);
+        };
+        donutRaf = window.requestAnimationFrame(tick);
+
+        document.addEventListener('keydown', onDonutKey);
+        screen.addEventListener('click', onDonutClick);
+        ttyCancelDonut = () => {
+          stop();
+          document.removeEventListener('keydown', onDonutKey);
+          screen.removeEventListener('click', onDonutClick);
+        };
+      };
+
       const fail = () => {
         freeze('Password: ');
         makeLine('Login incorrect');
@@ -222,8 +320,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       const succeed = () => {
         freeze('Password: ');
         makeLine(`Last login: ${new Date().toDateString()} from tty1`);
-        makeLine('login successful — rebuilding the site…');
-        ttyTimers.push(window.setTimeout(() => rebootFromLogin(), 900));
+        startDonut();
       };
 
       // a hidden input keeps the page focusable so Ctrl+V / Ctrl+Shift+V
@@ -273,6 +370,12 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
 
       const onClick = () => probe.focus({ preventScroll: true });
 
+      const detachInput = () => {
+        document.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('paste', onPaste);
+        screen.removeEventListener('click', onClick);
+      };
+
       document.body.appendChild(screen);
       tty = screen;
       mountPrompt();
@@ -281,11 +384,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       document.addEventListener('keydown', onKeyDown);
       document.addEventListener('paste', onPaste);
       screen.addEventListener('click', onClick);
-      ttyCleanup = () => {
-        document.removeEventListener('keydown', onKeyDown);
-        document.removeEventListener('paste', onPaste);
-        screen.removeEventListener('click', onClick);
-      };
+      ttyCleanup = detachInput;
     };
 
     const rebootFromLogin = () => {
