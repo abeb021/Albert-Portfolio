@@ -77,6 +77,7 @@ export const projects: Project[] = [
   {
     title: "InnoAgent",
     description: "Multi-module AI platform: Go microservices for LLM chat over SSE, OIDC identity, PR review through GitFlame, and issue-driven code generation with Redpanda/Kafka consumers. My scope was backend and DevOps — context-aware structured logging, OpenTelemetry tracing, Prometheus metrics and a self-hosted observability stack (Prometheus, Alertmanager with Telegram alerts, Loki/Promtail, Grafana, Jaeger) behind a TLS Nginx that streams SSE. CI builds every service to GHCR, CD deploys it from a self-hosted runner.",
+    image: "/projects/innoagent_logo.svg",
     stack: ["Go", "PostgreSQL", "Redis", "Kafka", "Docker", "Nginx", "Prometheus", "Grafana", "Loki", "OpenTelemetry", "GitHub Actions"],
     url: "https://github.com/inno-agent/inno-agent",
   },
