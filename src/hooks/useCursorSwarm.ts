@@ -22,7 +22,7 @@ const PARK_EASE = 0.14;
 const PARK_MAX_GLIDE_MS = 700;
 
 /** How long the rmrf sticker plays before the screen fades out, ms. */
-const RM_PLAY_MS = 5000;
+const RM_PLAY_MS = 5430;
 /** How long the first agent takes to fly to the middle of the screen, ms. */
 const DELETE_FLIGHT_MS = 800;
 
@@ -253,10 +253,13 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       setClawdMood(swarm, 'passed');
       sleepTimer = window.setTimeout(() => {
         if (!swarm) return;
-        // rested agents either doze off or quietly pull overtime
-        swarm.agents.forEach((_, index) =>
-          setAgentMood(swarm, index, Math.random() < 0.5 ? 'sleep' : 'overtime'),
-        );
+        // rested agents either doze off or quietly pull overtime — each one
+        // rolls its own, and we never leave the whole swarm on one mood
+        const rest = swarm.agents.map(() => (Math.random() < 0.5 ? 'sleep' : 'overtime'));
+        if (rest.length > 1 && rest.every((mood) => mood === rest[0])) {
+          rest[0] = rest[0] === 'sleep' ? 'overtime' : 'sleep';
+        }
+        rest.forEach((mood, index) => setAgentMood(swarm, index, mood));
       }, PASSED_TO_SLEEP_MS);
     };
 
@@ -538,9 +541,6 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       deleteTimers = [];
       if (deleteRaf) window.cancelAnimationFrame(deleteRaf);
       deleteRaf = 0;
-      document
-        .querySelectorAll('.chill-rm-overlay')
-        .forEach((el) => el.remove());
     };
 
     const later = (fn: () => void, ms: number) => {
@@ -581,26 +581,18 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       setAgentMood(instance, 0, 'thinking');
       agent.cur.classList.remove('cs-dim');
 
-      const overlay = document.createElement('div');
-      overlay.className = 'chill-rm-overlay';
-
       const centerX = window.innerWidth / 2 - CLAUDE_OFFSET.x;
       const centerY = window.innerHeight / 2 - CLAUDE_OFFSET.y;
       const startX = agent.x;
       const startY = agent.y;
       const flightStart = performance.now();
 
+      // the sticker finishes and the server login screen is up straight away
       const wipe = () => {
         if (!deleting) return;
-        document.body.appendChild(overlay);
-        void overlay.offsetWidth; // let the fade-in transition run
-        overlay.dataset.on = 'true';
-        later(() => {
-          if (!deleting) return;
-          teardown();
-          jumpToTop();
-          showLoginScreen();
-        }, 280);
+        teardown();
+        jumpToTop();
+        showLoginScreen();
       };
 
       // arrived: grow and let the rmrf sticker do the damage

@@ -24,8 +24,8 @@ agent cursors that builds the page as you scroll.
   randomly doze off (`clawd-sleep.gif`) or stay on `clawd-overtime.gif`. The name tag is offset so
   the sprite stays visible while the page is drawn.
 - "delete everything" no longer types a command: the first agent wakes up, flies to the middle of
-  the screen, grows and plays the `clawd-rmrf.gif` sticker before the screen fades to the TTY
-  login prompt.
+  the screen, grows and plays the `clawd-rmrf.gif` sticker; the moment that animation ends the
+  TTY login prompt is up.
 
 ## Prerequisites
 - You must have a GitHub account.

@@ -118,22 +118,6 @@
   background: transparent;
 }
 
-/* ── the delete-everything overlay (the rmrf sticker plays before it) ── */
-.chill-rm-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483100;
-  background: #100e0b;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s ease;
-}
-
-.chill-rm-overlay[data-on='true'] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 /* ── the TTY login screen left behind after "sudo rm -rf" ── */
 .chill-tty {
   position: fixed;
