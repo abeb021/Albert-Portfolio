@@ -178,10 +178,18 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       makeLine('Arch Linux 6.14.2-arch1-1 (tty1)');
       makeLine(' ');
 
-      // live prompt line: label + (echoed) input + caret
+      // username is already entered — the cursor sits on the password prompt
+      makeLine(`abeb login: ${TTY_USER}`);
+
       let promptLine: HTMLDivElement | null = null;
       let label: HTMLSpanElement;
       let typed: HTMLSpanElement;
+      let buffer = '';
+
+      const renderPrompt = () => {
+        label.textContent = 'Password: ';
+        typed.textContent = '';
+      };
 
       const mountPrompt = () => {
         promptLine?.remove();
@@ -198,23 +206,15 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         renderPrompt();
       };
 
-      let phase: 'login' | 'password' = 'login';
-      let buffer = '';
-
-      const renderPrompt = () => {
-        label.textContent = phase === 'login' ? 'abeb login: ' : 'Password: ';
-        typed.textContent = phase === 'login' ? buffer : '';
-      };
-
       const freeze = (text: string) => {
         promptLine?.remove();
         makeLine(text);
       };
 
       const fail = () => {
-        freeze(`Password: `);
+        freeze('Password: ');
         makeLine('Login incorrect');
-        phase = 'login';
+        makeLine(`abeb login: ${TTY_USER}`);
         buffer = '';
         mountPrompt();
       };
@@ -226,25 +226,30 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         ttyTimers.push(window.setTimeout(() => rebootFromLogin(), 900));
       };
 
+      // a hidden input keeps the page focusable so Ctrl+V / Ctrl+Shift+V
+      // dispatch a real paste event (and brings the keyboard up on mobile)
+      const probe = document.createElement('input');
+      probe.type = 'text';
+      probe.className = 'chill-tty-probe';
+      probe.autocomplete = 'off';
+      probe.spellcheck = false;
+      probe.setAttribute('aria-hidden', 'true');
+      screen.appendChild(probe);
+
+      const appendPasted = (text: string) => {
+        const clean = text.replace(/\s+/g, '');
+        if (clean) buffer = (buffer + clean).slice(0, 64);
+      };
+
       const submit = () => {
-        const value = buffer;
+        const value = buffer.trim();
         buffer = '';
-        if (phase === 'login') {
-          freeze(`abeb login: ${value}`);
-          if (value !== TTY_USER) {
-            makeLine('Login incorrect');
-            mountPrompt();
-            return;
-          }
-          phase = 'password';
-          mountPrompt();
-          return;
-        }
         if (value === TTY_PASSWORD) succeed();
         else fail();
       };
 
       const onKeyDown = (event: KeyboardEvent) => {
+        // let the browser handle paste shortcuts; they fire a paste event
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -252,31 +257,34 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
           return;
         }
         if (event.key === 'Backspace') {
-          event.preventDefault();
-          if (phase === 'login' && buffer) {
-            buffer = buffer.slice(0, -1);
-            renderPrompt();
-          }
+          event.preventDefault(); // secrets are not echoed, like a real prompt
           return;
         }
         if (event.key.length === 1 && buffer.length < 64) {
           event.preventDefault();
-          if (phase === 'login') {
-            buffer += event.key;
-            renderPrompt();
-          } else if (phase === 'password') {
-            buffer += event.key;
-          }
+          buffer += event.key;
         }
       };
+
+      const onPaste = (event: ClipboardEvent) => {
+        event.preventDefault();
+        appendPasted(event.clipboardData?.getData('text') ?? '');
+      };
+
+      const onClick = () => probe.focus({ preventScroll: true });
 
       document.body.appendChild(screen);
       tty = screen;
       mountPrompt();
+      probe.focus({ preventScroll: true });
 
       document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('paste', onPaste);
+      screen.addEventListener('click', onClick);
       ttyCleanup = () => {
         document.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('paste', onPaste);
+        screen.removeEventListener('click', onClick);
       };
     };
 

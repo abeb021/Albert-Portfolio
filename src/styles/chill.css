@@ -183,6 +183,21 @@
   color: #c9c9c9;
 }
 
+.chill-tty-probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  opacity: 0;
+  pointer-events: none;
+  outline: none;
+}
+
 .chill-tty-caret {
   display: inline-block;
   width: 7px;
