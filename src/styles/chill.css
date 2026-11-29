@@ -7,11 +7,11 @@
 .chill-section {
   display: flex;
   justify-content: center;
-  padding: 48px 0 60px;
+  padding: 36px 0 44px;
 }
 
 .chill-term {
-  width: min(300px, 100%);
+  width: min(258px, 100%);
   overflow: hidden;
   border: 1px solid #35332d;
   border-radius: 0;
@@ -24,16 +24,16 @@
 .chill-term-bar {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 5px 9px;
   border-bottom: 1px solid #35332d;
   background: #23221e;
 }
 
 .chill-term-title {
   font-family: var(--body-font);
-  font-size: 0.56rem;
-  letter-spacing: 0.14em;
+  font-size: 0.52rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #d97757;
 }
@@ -42,7 +42,7 @@
   margin-left: auto;
   font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
   font-style: italic;
-  font-size: 0.6rem;
+  font-size: 0.56rem;
   color: #8f8a80;
 }
 
@@ -50,14 +50,14 @@
 .chill-term-body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px 14px;
+  gap: 1px;
+  padding: 6px 9px 8px;
 }
 
 .chill-cmd-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .chill-prompt {
@@ -69,13 +69,13 @@
 
 .chill-cmd {
   flex: 1;
-  padding: 6px 8px;
+  padding: 3px 5px;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: #f2eee6;
   font-family: var(--body-font);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   text-align: left;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -93,15 +93,15 @@
 /* ── empty seats (agents land here) ── */
 .chill-seats {
   display: flex;
-  gap: 16px;
-  margin: 8px 0 0;
-  padding: 0 0 0 2px;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 0 0 0 1px;
   list-style: none;
 }
 
 .chill-seat {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
   border: 1px dashed rgba(217, 119, 87, 0.35);
   border-radius: 50%;
   background: transparent;
