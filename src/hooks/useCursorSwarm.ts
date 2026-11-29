@@ -7,7 +7,8 @@ const SWARM_IGNORE = [
   '#canvas-container', // three.js background
   '.tagline',       // the site has its own typewriter
   '.prompt-body',   // the site has its own shell typewriter
-  '.chill-section', // chill room: never built, always waiting for the agents
+  '.chill-stack',   // chill room + agent 02/03 chat: always waiting for the agents
+  '.agent-terminal', // agent 01's own little terminal
 ].join(', ');
 
 /** Deliberate, readable pace while the visitor is just looking at the page. */

@@ -7,6 +7,7 @@ import {
 } from './config';
 import { useBGPTopology } from './hooks/useBGPTopology';
 import { useCursorSwarm } from './hooks/useCursorSwarm';
+import { AgentOneTerminal, AgentsChat } from './components/AgentPlaygrounds';
 
 const supportedStackIcons = new Set([
   'go', 'python', 'c++', 'java', 'grpc', 'apachekafka',
@@ -309,41 +310,45 @@ function App() {
             </div>
           </section>
 
-          <section id="chill" className="chill-section" aria-label="Chill room">
-            <div className="chill-term">
-              <div className="chill-term-bar">
-                <span className="chill-term-title">chill room</span>
-                <span className="chill-term-sub">chilling</span>
-              </div>
-              <div className="chill-term-body">
-                <div className="chill-cmd-line">
-                  <span className="chill-prompt" aria-hidden="true">$</span>
-                  <button
-                    type="button"
-                    className="chill-cmd"
-                    onClick={rebuild}
-                  >
-                    rebuild everything
-                  </button>
+          <AgentOneTerminal />
+          <div className="chill-stack">
+            <AgentsChat />
+            <section id="chill" className="chill-section" aria-label="Chill room">
+              <div className="chill-term">
+                <div className="chill-term-bar">
+                  <span className="chill-term-title">chill room</span>
+                  <span className="chill-term-sub">chilling</span>
                 </div>
-                <div className="chill-cmd-line">
-                  <span className="chill-prompt" aria-hidden="true">$</span>
-                  <button
-                    type="button"
-                    className="chill-cmd"
-                    onClick={deleteEverything}
-                  >
-                    delete everything
-                  </button>
+                <div className="chill-term-body">
+                  <div className="chill-cmd-line">
+                    <span className="chill-prompt" aria-hidden="true">$</span>
+                    <button
+                      type="button"
+                      className="chill-cmd"
+                      onClick={rebuild}
+                    >
+                      rebuild everything
+                    </button>
+                  </div>
+                  <div className="chill-cmd-line">
+                    <span className="chill-prompt" aria-hidden="true">$</span>
+                    <button
+                      type="button"
+                      className="chill-cmd"
+                      onClick={deleteEverything}
+                    >
+                      delete everything
+                    </button>
+                  </div>
+                  <ul className="chill-seats">
+                    {CHILL_SEATS.map((seat) => (
+                      <li className="chill-seat" key={seat} aria-hidden="true" />
+                    ))}
+                  </ul>
                 </div>
-                <ul className="chill-seats">
-                  {CHILL_SEATS.map((seat) => (
-                    <li className="chill-seat" key={seat} aria-hidden="true" />
-                  ))}
-                </ul>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </main>
 
         <footer className="footer">
