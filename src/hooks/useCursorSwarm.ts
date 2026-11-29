@@ -21,8 +21,8 @@ const PARK_EASE = 0.14;
 /** Upper bound for the glide: after this the agents stick, no trailing. */
 const PARK_MAX_GLIDE_MS = 700;
 
-/** What the agent types before wiping the page from the DOM. */
-const DELETE_COMMAND = 'sudo rm -rf';
+/** How long the rmrf sticker plays before the screen fades out, ms. */
+const RM_PLAY_MS = 5000;
 /** How long the first agent takes to fly to the middle of the screen, ms. */
 const DELETE_FLIGHT_MS = 800;
 
@@ -37,8 +37,10 @@ const CLAWD_SPRITES = {
   ultrathink: 'clawd-ultrathink.gif',
   todo: 'clawd-todo.gif',
   thinking: 'clawd-thinking.gif',
+  rmrf: 'clawd-rmrf.gif',
   passed: 'clawd-passed.gif',
   sleep: 'clawd-sleep.gif',
+  overtime: 'clawd-overtime.gif',
 } as const;
 
 type ClawdMood = keyof typeof CLAWD_SPRITES;
@@ -249,7 +251,13 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       stopMoodTimers();
       parkAgents();
       setClawdMood(swarm, 'passed');
-      sleepTimer = window.setTimeout(() => setClawdMood(swarm, 'sleep'), PASSED_TO_SLEEP_MS);
+      sleepTimer = window.setTimeout(() => {
+        if (!swarm) return;
+        // rested agents either doze off or quietly pull overtime
+        swarm.agents.forEach((_, index) =>
+          setAgentMood(swarm, index, Math.random() < 0.5 ? 'sleep' : 'overtime'),
+        );
+      }, PASSED_TO_SLEEP_MS);
     };
 
     // ── the TTY the site is left on after "sudo rm -rf" ──
@@ -531,7 +539,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       if (deleteRaf) window.cancelAnimationFrame(deleteRaf);
       deleteRaf = 0;
       document
-        .querySelectorAll('.chill-rm-prompt, .chill-rm-overlay')
+        .querySelectorAll('.chill-rm-overlay')
         .forEach((el) => el.remove());
     };
 
@@ -567,33 +575,20 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
 
       deleting = true;
       stopParking();
+      stopMoodTimers();
 
-      const prompt = document.createElement('div');
-      prompt.className = 'chill-rm-prompt';
-      prompt.innerHTML =
-        '<span class="sign">$</span><span class="cmd"></span><span class="caret"></span>';
-      document.body.appendChild(prompt);
-      const cmd = prompt.querySelector<HTMLElement>('.cmd');
+      // agent 1 wakes up: thinking while it flies to the middle of the screen
+      setAgentMood(instance, 0, 'thinking');
+      agent.cur.classList.remove('cs-dim');
 
       const overlay = document.createElement('div');
       overlay.className = 'chill-rm-overlay';
 
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
+      const centerX = window.innerWidth / 2 - CLAUDE_OFFSET.x;
+      const centerY = window.innerHeight / 2 - CLAUDE_OFFSET.y;
       const startX = agent.x;
       const startY = agent.y;
       const flightStart = performance.now();
-
-      const typeCommand = () => {
-        if (!deleting || !cmd) return;
-        const typed = cmd.textContent ?? '';
-        if (typed.length < DELETE_COMMAND.length) {
-          cmd.textContent = DELETE_COMMAND.slice(0, typed.length + 1);
-          later(typeCommand, 85 + Math.random() * 45);
-        } else {
-          later(wipe, 520);
-        }
-      };
 
       const wipe = () => {
         if (!deleting) return;
@@ -608,6 +603,14 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         }, 280);
       };
 
+      // arrived: grow and let the rmrf sticker do the damage
+      const playRmrf = () => {
+        const glyph = agent.cur.querySelector<HTMLImageElement>('img.cs-claude');
+        glyph?.classList.add('is-rmrf');
+        setAgentMood(instance, 0, 'rmrf');
+        later(wipe, RM_PLAY_MS);
+      };
+
       const fly = () => {
         if (!deleting) return;
         const progress = Math.min(1, (performance.now() - flightStart) / DELETE_FLIGHT_MS);
@@ -620,7 +623,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
           deleteRaf = requestAnimationFrame(fly);
         } else {
           deleteRaf = 0;
-          typeCommand();
+          playRmrf();
         }
       };
       deleteRaf = requestAnimationFrame(fly);

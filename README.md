@@ -20,9 +20,12 @@ agent cursors that builds the page as you scroll.
   (CC BY-NC-SA 4.0, unofficial fan work; the Clawd character belongs to Anthropic). They are used
   non-commercially and unmodified. While the swarm draws the page every agent independently
   re-rolls its mood between `clawd-ultrathink.gif`, `clawd-todo.gif` and `clawd-thinking.gif` on
-  its own random rhythm; once everything is built they all show `clawd-passed.gif` and then doze
-  off on `clawd-sleep.gif`. The name tag is offset so the sprite stays visible while the page is
-  drawn.
+  its own random rhythm; once everything is built they all show `clawd-passed.gif` and then
+  randomly doze off (`clawd-sleep.gif`) or stay on `clawd-overtime.gif`. The name tag is offset so
+  the sprite stays visible while the page is drawn.
+- "delete everything" no longer types a command: the first agent wakes up, flies to the middle of
+  the screen, grows and plays the `clawd-rmrf.gif` sticker before the screen fades to the TTY
+  login prompt.
 
 ## Prerequisites
 - You must have a GitHub account.
