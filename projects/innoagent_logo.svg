@@ -1,0 +1,42 @@
+<svg width="600" height="360" viewBox="0 0 680 408" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>InnoAgent logo</title>
+  <desc>Minimalist dark tech logo: a violet glowing terminal window with a prompt chevron, a solid block cursor, two faint code lines and a tiny telemetry sparkline on a deep near-black background with a dot grid — the AI agent that writes and reviews code.</desc>
+  <defs>
+    <pattern id="dotsia" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="0.9" fill="white" opacity="0.18"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="680" height="408" fill="#0b0a12"/>
+
+  <!-- Dot grid overlay -->
+  <rect width="680" height="408" fill="url(#dotsia)"/>
+
+  <!-- Soft violet atmosphere behind the terminal -->
+  <ellipse cx="340" cy="204" rx="190" ry="132" fill="#8b5cf6" opacity="0.05"/>
+  <ellipse cx="340" cy="204" rx="124" ry="86"  fill="#a78bfa" opacity="0.05"/>
+
+  <!-- Terminal window -->
+  <rect x="200" y="110" width="280" height="188" rx="12" fill="#100e18" stroke="#a78bfa" stroke-width="1.2" opacity="0.9"/>
+
+  <!-- Window title bar -->
+  <line x1="200" y1="148" x2="480" y2="148" stroke="#8b5cf6" stroke-width="1.2" opacity="0.22"/>
+  <circle cx="222" cy="129" r="3.5" fill="#a78bfa" opacity="0.28"/>
+  <circle cx="238" cy="129" r="3.5" fill="#a78bfa" opacity="0.42"/>
+  <circle cx="254" cy="129" r="3.5" fill="#a78bfa" opacity="0.58"/>
+
+  <!-- Prompt chevron -->
+  <path d="M 262 178 L 302 212 L 262 246" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+
+  <!-- Block cursor -->
+  <rect x="320" y="197" width="44" height="30" rx="5" fill="#a78bfa" opacity="0.9"/>
+
+  <!-- Faint code lines -->
+  <line x1="262" y1="268" x2="430" y2="268" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/>
+  <line x1="262" y1="282" x2="350" y2="282" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" opacity="0.18"/>
+
+  <!-- Telemetry sparkline -->
+  <polyline points="416,178 434,158 452,182 468,162" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+  <circle cx="468" cy="162" r="2" fill="#a78bfa" opacity="0.7"/>
+</svg>
