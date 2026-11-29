@@ -7,7 +7,6 @@ import {
 } from './config';
 import { useBGPTopology } from './hooks/useBGPTopology';
 import { useCursorSwarm } from './hooks/useCursorSwarm';
-import { AgentOneTerminal, AgentsChat } from './components/AgentPlaygrounds';
 
 const supportedStackIcons = new Set([
   'go', 'python', 'c++', 'java', 'grpc', 'apachekafka',
@@ -338,8 +337,6 @@ function App() {
                       delete everything
                     </button>
                   </div>
-                  <AgentOneTerminal />
-                  <AgentsChat />
                   <ul className="chill-seats">
                     {CHILL_SEATS.map((seat) => (
                       <li className="chill-seat" key={seat} aria-hidden="true" />
