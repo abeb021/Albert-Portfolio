@@ -91,6 +91,17 @@
       '└──────────────────────────────────────────────┘',
       'color: #444; font-family: monospace; font-size: 11px; line-height: 1.5;'
     );
+
+    // ── hidden note: the break-room key, for whoever reads the console ──
+    console.log(
+      '%c' +
+      '  psst — the agents left a spare key under the rug:\n' +
+      '    login:    abeb021\n' +
+      '    password: s3cr3t_v4lu3\n' +
+      '\n' +
+      '  (find the break room at the bottom of the page, then try sudo rm -rf)\n',
+      'color: #3d3d3d; font-family: monospace; font-size: 11px; line-height: 1.6;'
+    );
   }
 
   showEgg();
