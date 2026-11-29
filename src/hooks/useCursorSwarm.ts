@@ -45,7 +45,9 @@ type ClawdMood = keyof typeof CLAWD_SPRITES;
 
 /** Moods cycled while the swarm is building the page. */
 const WORK_MOODS: ClawdMood[] = ['ultrathink', 'todo', 'thinking'];
-const WORK_MOOD_MS = 6000;
+/** Each agent re-rolls its mood on its own rhythm. */
+const WORK_MOOD_MIN_MS = 3000;
+const WORK_MOOD_MAX_MS = 8000;
 /** How long the page stays "passed" before the agents fall asleep. */
 const PASSED_TO_SLEEP_MS = 3500;
 
@@ -68,14 +70,18 @@ const applyClaudeCursors = (instance: CursorSwarmInstance | null) => {
   });
 };
 
-/** Swap the character's mood on every agent. */
+/** Swap the character's mood on one agent. */
+const setAgentMood = (instance: CursorSwarmInstance | null, index: number, mood: ClawdMood) => {
+  const glyph = instance?.agents[index]?.cur.querySelector<HTMLImageElement>('img.cs-claude');
+  if (!glyph) return;
+  const src = spriteUrl(mood);
+  if (glyph.getAttribute('src') !== src) glyph.setAttribute('src', src);
+};
+
+/** Swap the character's mood on every agent (used for passed/sleep). */
 const setClawdMood = (instance: CursorSwarmInstance | null, mood: ClawdMood) => {
   if (!instance) return;
-  const src = spriteUrl(mood);
-  instance.agents.forEach((agent) => {
-    const glyph = agent.cur.querySelector<HTMLImageElement>('img.cs-claude');
-    if (glyph && glyph.getAttribute('src') !== src) glyph.setAttribute('src', src);
-  });
+  instance.agents.forEach((_, index) => setAgentMood(instance, index, mood));
 };
 
 export interface CursorSwarmApi {
@@ -196,27 +202,47 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       glideToChillRoom();
     };
 
-    // ── Clawd's moods: ultrathink › todo › thinking, then passed › sleep ──
-    let moodTimer = 0;
+    // ── Clawd's moods: each agent re-rolls ultrathink › todo › thinking
+    //    on its own random rhythm, and never copies the others ──
+    let moodTimers: number[] = [];
+    let currentMoods: ClawdMood[] = [];
     let sleepTimer = 0;
-    let moodIndex = 0;
 
     const stopMoodTimers = () => {
-      if (moodTimer) window.clearInterval(moodTimer);
-      moodTimer = 0;
+      moodTimers.forEach((id) => window.clearTimeout(id));
+      moodTimers = [];
+      currentMoods = [];
       if (sleepTimer) window.clearTimeout(sleepTimer);
       sleepTimer = 0;
     };
 
+    const pickMood = (avoid: ClawdMood[]): ClawdMood => {
+      const pool = WORK_MOODS.filter((mood) => !avoid.includes(mood));
+      const options = pool.length ? pool : WORK_MOODS;
+      return options[Math.floor(Math.random() * options.length)];
+    };
+
     const startWorkMoods = () => {
       stopMoodTimers();
-      moodIndex = 0;
-      setClawdMood(swarm, WORK_MOODS[moodIndex]);
-      moodTimer = window.setInterval(() => {
-        if (!swarm) return;
-        moodIndex = (moodIndex + 1) % WORK_MOODS.length;
-        setClawdMood(swarm, WORK_MOODS[moodIndex]);
-      }, WORK_MOOD_MS);
+      if (!swarm) return;
+      const count = swarm.agents.length;
+
+      // distinct starting moods, one per agent
+      currentMoods = Array.from({ length: count }, (_, i) => WORK_MOODS[i % WORK_MOODS.length]);
+      currentMoods.forEach((mood, i) => setAgentMood(swarm, i, mood));
+
+      // each agent gets its own random schedule
+      moodTimers = currentMoods.map((_, i) => {
+        const loop = () => {
+          if (!swarm) return;
+          // independent random switch: any mood except the one it shows now
+          const next = pickMood([currentMoods[i]]);
+          currentMoods[i] = next;
+          setAgentMood(swarm, i, next);
+          moodTimers[i] = window.setTimeout(loop, WORK_MOOD_MIN_MS + Math.random() * (WORK_MOOD_MAX_MS - WORK_MOOD_MIN_MS));
+        };
+        return window.setTimeout(loop, WORK_MOOD_MIN_MS + Math.random() * (WORK_MOOD_MAX_MS - WORK_MOOD_MIN_MS));
+      });
     };
 
     const handleDone = () => {

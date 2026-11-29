@@ -18,10 +18,11 @@ agent cursors that builds the page as you scroll.
 - The cursors use Clawd, the little Claude character: animated stickers from
   [alwinecor/clawd-stickers](https://github.com/alwinecor/clawd-stickers)
   (CC BY-NC-SA 4.0, unofficial fan work; the Clawd character belongs to Anthropic). They are used
-  non-commercially and unmodified. While the swarm draws the page the agents cycle through
-  `clawd-ultrathink.gif`, `clawd-todo.gif` and `clawd-thinking.gif`; once everything is built they
-  show `clawd-passed.gif` and then doze off on `clawd-sleep.gif`. The name tag is offset so the
-  sprite stays visible while the page is drawn.
+  non-commercially and unmodified. While the swarm draws the page every agent independently
+  re-rolls its mood between `clawd-ultrathink.gif`, `clawd-todo.gif` and `clawd-thinking.gif` on
+  its own random rhythm; once everything is built they all show `clawd-passed.gif` and then doze
+  off on `clawd-sleep.gif`. The name tag is offset so the sprite stays visible while the page is
+  drawn.
 
 ## Prerequisites
 - You must have a GitHub account.
