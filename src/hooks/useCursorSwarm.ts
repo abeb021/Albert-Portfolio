@@ -7,7 +7,7 @@ const SWARM_IGNORE = [
   '#canvas-container', // three.js background
   '.tagline',       // the site has its own typewriter
   '.prompt-body',   // the site has its own shell typewriter
-  '.chill-section', // break-room easter egg: never built, always waiting
+  '.chill-section', // chill room: never built, always waiting for the agents
 ].join(', ');
 
 /** Deliberate, readable pace while the visitor is just looking at the page. */
@@ -20,6 +20,11 @@ const PARK_EASE = 0.14;
 /** Upper bound for the glide: after this the agents stick, no trailing. */
 const PARK_MAX_GLIDE_MS = 700;
 
+export interface CursorSwarmApi {
+  /** Tear the swarm down, jump to the top and let the agents build it again. */
+  rebuild: () => void;
+}
+
 /**
  * Boots the vendored CursorSwarm library (public/cursor-swarm.js) once the
  * React tree is in the DOM, and recolors the agents whenever the accent
@@ -30,12 +35,12 @@ const PARK_MAX_GLIDE_MS = 700;
  * slowly by default and speed up on their own when a backlog piles up
  * (fast scrolling), then settle back down once the queue drains.
  *
- * When every element on the page is built, the real cursors glide down into
- * the "#chill" section and hang out on their off-duty cards, following the
- * zone as the page scrolls.
+ * When every element on the page is built, the real cursors glide into the
+ * "#chill" room and stick to its empty seats, following them on scroll.
  */
-export function useCursorSwarm(accent: string) {
+export function useCursorSwarm(accent: string): CursorSwarmApi {
   const swarmRef = useRef<CursorSwarmInstance | null>(null);
+  const rebuildRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const Ctor = window.CursorSwarm;
@@ -62,33 +67,38 @@ export function useCursorSwarm(accent: string) {
       respectReducedMotion: true,
     };
 
-    const swarm = new Ctor(options);
-    swarmRef.current = swarm;
-    swarm.init();
-
-    // ── clocking out: glide the agents into the chill room ──
+    let swarm: CursorSwarmInstance | null = null;
     let rafId = 0;
     let parked = false;
 
+    // ── clocking out: glide the agents into the chill room ──
+    const stopParking = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      parked = false;
+    };
+
     const glideToChillRoom = () => {
+      const instance = swarm;
+      if (!instance) return;
       const seats = Array.from(
         document.querySelectorAll<HTMLElement>('#chill .chill-seat'),
       );
       if (!seats.length) return;
 
-      const targets = swarm.agents.map((_, index) => seats[index % seats.length]);
+      const targets = instance.agents.map((_, index) => seats[index % seats.length]);
       // Per-agent: once it has arrived it is glued to its seat, so scrolling
       // drags it along exactly — no trailing wave, no delayed catch-up.
-      const stuck = swarm.agents.map(() => false);
+      const stuck = instance.agents.map(() => false);
       const startedAt = performance.now();
 
       const frame = () => {
-        if (swarm.state !== 'running' && swarm.state !== 'paused') {
+        if (instance.state !== 'running' && instance.state !== 'paused') {
           rafId = 0;
           return;
         }
         const gliding = performance.now() - startedAt < PARK_MAX_GLIDE_MS;
-        swarm.agents.forEach((agent, index) => {
+        instance.agents.forEach((agent, index) => {
           const seat = targets[index];
           if (!seat || !agent.cur) return;
           const rect = seat.getBoundingClientRect();
@@ -125,14 +135,43 @@ export function useCursorSwarm(accent: string) {
       glideToChillRoom();
     };
 
-    swarm.on('done', parkAgents);
-    if (swarm.progress >= 1) parkAgents();
+    const start = () => {
+      const CtorFn = window.CursorSwarm;
+      if (!CtorFn) return;
+      swarm = new CtorFn(options);
+      swarmRef.current = swarm;
+      swarm.init();
+      swarm.on('done', parkAgents);
+      if (swarm.progress >= 1) parkAgents();
+    };
+
+    const teardown = () => {
+      stopParking();
+      if (!swarm) return;
+      swarm.off('done', parkAgents);
+      swarm.destroy();
+      swarm = null;
+      swarmRef.current = null;
+    };
+
+    const rebuild = () => {
+      teardown();
+      // back to the start, so the whole page gets built again in front of you.
+      // The site uses CSS smooth scrolling, so bypass it for the jump.
+      const root = document.documentElement;
+      const previousBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = previousBehavior;
+      start();
+    };
+    rebuildRef.current = rebuild;
+
+    start();
 
     return () => {
-      swarm.off('done', parkAgents);
-      if (rafId) cancelAnimationFrame(rafId);
-      swarm.destroy();
-      swarmRef.current = null;
+      rebuildRef.current = () => {};
+      teardown();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -141,4 +180,6 @@ export function useCursorSwarm(accent: string) {
   useEffect(() => {
     swarmRef.current?.setPalette(accent);
   }, [accent]);
+
+  return { rebuild: () => rebuildRef.current() };
 }
