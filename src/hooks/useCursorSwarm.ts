@@ -26,6 +26,28 @@ const DELETE_COMMAND = 'sudo rm -rf';
 /** How long the first agent takes to fly to the middle of the screen, ms. */
 const DELETE_FLIGHT_MS = 800;
 
+/** The Claude sparkle that replaces the stock arrow cursor. */
+const CLAUDE_PATH =
+  'M23 12 L16.16 13.72 L19.78 19.78 L13.72 16.16 L12 23 L10.28 16.16 L4.22 19.78 L7.84 13.72 ' +
+  'L1 12 L7.84 10.28 L4.22 4.22 L10.28 7.84 L12 1 L13.72 7.84 L19.78 4.22 L16.16 10.28 Z';
+/** Where the glyph's visual centre sits relative to the cursor anchor. */
+const CLAUDE_OFFSET = { x: 9, y: 10 };
+
+/** Swap the library's pointer arrow for a small Claude sparkle on every agent. */
+const applyClaudeCursors = (instance: CursorSwarmInstance | null) => {
+  if (!instance) return;
+  instance.agents.forEach((agent) => {
+    const svg = agent.cur.querySelector('svg');
+    if (!svg) return;
+    if (svg.dataset.claude !== 'true') {
+      svg.dataset.claude = 'true';
+      svg.innerHTML = `<path d="${CLAUDE_PATH}" stroke="none" stroke-linejoin="round"></path>`;
+    }
+    const glyph = svg.querySelector('path');
+    if (glyph) glyph.setAttribute('fill', agent.color);
+  });
+};
+
 export interface CursorSwarmApi {
   /** Tear the swarm down, jump to the top and let the agents build it again. */
   rebuild: () => void;
@@ -111,9 +133,9 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
           const seat = targets[index];
           if (!seat || !agent.cur) return;
           const rect = seat.getBoundingClientRect();
-          // arrow tip lands in the middle of the empty seat
-          const targetX = rect.left + rect.width / 2;
-          const targetY = rect.top + rect.height / 2;
+          // the sparkle's visual centre lands on the seat
+          const targetX = rect.left + rect.width / 2 - CLAUDE_OFFSET.x;
+          const targetY = rect.top + rect.height / 2 - CLAUDE_OFFSET.y;
 
           if (gliding && !stuck[index]) {
             agent.x += (targetX - agent.x) * PARK_EASE;
@@ -398,6 +420,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       swarm = new CtorFn(options);
       swarmRef.current = swarm;
       swarm.init();
+      applyClaudeCursors(swarm);
       swarm.on('done', parkAgents);
       if (swarm.progress >= 1) parkAgents();
     };
@@ -531,6 +554,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
   // Keep the swarm in sync with the accent swatches.
   useEffect(() => {
     swarmRef.current?.setPalette(accent);
+    applyClaudeCursors(swarmRef.current);
   }, [accent]);
 
   return {
