@@ -155,19 +155,12 @@ function App() {
           <li className="nav-lang">
             <button
               type="button"
-              className={`lang-btn${locale === 'en' ? ' active' : ''}`}
-              onClick={() => setLocale('en')}
-              aria-pressed={locale === 'en'}
+              className="lang-btn"
+              onClick={() => setLocale(locale === 'en' ? 'ru' : 'en')}
+              aria-label={locale === 'en' ? 'Switch to Russian' : 'Switch to English'}
+              title={locale === 'en' ? 'Перевести на русский' : 'Switch to English'}
             >
-              EN
-            </button>
-            <button
-              type="button"
-              className={`lang-btn${locale === 'ru' ? ' active' : ''}`}
-              onClick={() => setLocale('ru')}
-              aria-pressed={locale === 'ru'}
-            >
-              RU
+              {locale.toUpperCase()}
             </button>
           </li>
           <li key={c.nav[c.nav.length - 1].href}>
