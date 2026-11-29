@@ -1,7 +1,8 @@
 /* ── agent cursors: Clawd, the little Claude character ──
    The library injects .cs-cur cursors; the arrow <svg> is swapped for an
-   <img> of Clawd (public/clawd.gif, animated) and the name tag is pushed
-   out of the way so the character stays visible while the page is drawn. */
+   animated Clawd sticker (public/clawd-*.gif — the mood is driven by the
+   hook) and the name tag is pushed out of the way so the character stays
+   visible while the page is drawn. */
 
 .cs-cur .cs-claude {
   display: block;

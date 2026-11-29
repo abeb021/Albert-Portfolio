@@ -28,13 +28,31 @@ const DELETE_FLIGHT_MS = 800;
 
 /** Where the sprite's visual centre sits relative to the cursor anchor. */
 const CLAUDE_OFFSET = { x: 17, y: 18 };
-/** The little Claude character used as the agent cursor (public/clawd.gif). */
-const CLAW_PICTURE = 'clawd.gif';
 
 /**
- * Swap the library's pointer arrow for the Clawd character sprite — the
- * animated sticker from the clawd-stickers pack (CC BY-NC-SA 4.0).
+ * Clawd (the little Claude character) moods, taken from the clawd-stickers
+ * pack (CC BY-NC-SA 4.0, public/clawd-*.gif).
  */
+const CLAWD_SPRITES = {
+  ultrathink: 'clawd-ultrathink.gif',
+  todo: 'clawd-todo.gif',
+  thinking: 'clawd-thinking.gif',
+  passed: 'clawd-passed.gif',
+  sleep: 'clawd-sleep.gif',
+} as const;
+
+type ClawdMood = keyof typeof CLAWD_SPRITES;
+
+/** Moods cycled while the swarm is building the page. */
+const WORK_MOODS: ClawdMood[] = ['ultrathink', 'todo', 'thinking'];
+const WORK_MOOD_MS = 6000;
+/** How long the page stays "passed" before the agents fall asleep. */
+const PASSED_TO_SLEEP_MS = 3500;
+
+const spriteUrl = (mood: ClawdMood) =>
+  `${process.env.PUBLIC_URL ?? ''}/${CLAWD_SPRITES[mood]}`;
+
+/** Swap the library's pointer arrow for the Clawd character sprite. */
 const applyClaudeCursors = (instance: CursorSwarmInstance | null) => {
   if (!instance) return;
   instance.agents.forEach((agent) => {
@@ -42,11 +60,21 @@ const applyClaudeCursors = (instance: CursorSwarmInstance | null) => {
     if (!svg) return;
     const glyph = document.createElement('img');
     glyph.className = 'cs-claude';
-    glyph.src = `${process.env.PUBLIC_URL ?? ''}/${CLAW_PICTURE}`;
+    glyph.src = spriteUrl('thinking');
     glyph.alt = '';
     glyph.draggable = false;
     glyph.setAttribute('aria-hidden', 'true');
     svg.replaceWith(glyph);
+  });
+};
+
+/** Swap the character's mood on every agent. */
+const setClawdMood = (instance: CursorSwarmInstance | null, mood: ClawdMood) => {
+  if (!instance) return;
+  const src = spriteUrl(mood);
+  instance.agents.forEach((agent) => {
+    const glyph = agent.cur.querySelector<HTMLImageElement>('img.cs-claude');
+    if (glyph && glyph.getAttribute('src') !== src) glyph.setAttribute('src', src);
   });
 };
 
@@ -166,6 +194,36 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       if (parked || rafId) return;
       parked = true;
       glideToChillRoom();
+    };
+
+    // ── Clawd's moods: ultrathink › todo › thinking, then passed › sleep ──
+    let moodTimer = 0;
+    let sleepTimer = 0;
+    let moodIndex = 0;
+
+    const stopMoodTimers = () => {
+      if (moodTimer) window.clearInterval(moodTimer);
+      moodTimer = 0;
+      if (sleepTimer) window.clearTimeout(sleepTimer);
+      sleepTimer = 0;
+    };
+
+    const startWorkMoods = () => {
+      stopMoodTimers();
+      moodIndex = 0;
+      setClawdMood(swarm, WORK_MOODS[moodIndex]);
+      moodTimer = window.setInterval(() => {
+        if (!swarm) return;
+        moodIndex = (moodIndex + 1) % WORK_MOODS.length;
+        setClawdMood(swarm, WORK_MOODS[moodIndex]);
+      }, WORK_MOOD_MS);
+    };
+
+    const handleDone = () => {
+      stopMoodTimers();
+      parkAgents();
+      setClawdMood(swarm, 'passed');
+      sleepTimer = window.setTimeout(() => setClawdMood(swarm, 'sleep'), PASSED_TO_SLEEP_MS);
     };
 
     // ── the TTY the site is left on after "sudo rm -rf" ──
@@ -423,8 +481,9 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       swarmRef.current = swarm;
       swarm.init();
       applyClaudeCursors(swarm);
-      swarm.on('done', parkAgents);
-      if (swarm.progress >= 1) parkAgents();
+      startWorkMoods();
+      swarm.on('done', handleDone);
+      if (swarm.progress >= 1) handleDone();
     };
 
     const jumpToTop = () => {
@@ -457,9 +516,10 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     const teardown = () => {
       stopDelete();
       stopParking();
+      stopMoodTimers();
       hideLoginScreen();
       if (!swarm) return;
-      swarm.off('done', parkAgents);
+      swarm.off('done', handleDone);
       swarm.destroy();
       swarm = null;
       swarmRef.current = null;

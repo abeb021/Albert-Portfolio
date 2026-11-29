@@ -15,11 +15,13 @@ agent cursors that builds the page as you scroll.
   are excluded via the `ignore` option.
 - Visitors with `prefers-reduced-motion: reduce` get the plain page: the library stops itself and
   the `html.cs-cloak` guard in `public/index.html` is released, so nothing is hidden.
-- The cursors use Clawd, the little Claude character: the animated sticker
-  `public/clawd.gif` comes from [alwinecor/clawd-stickers](https://github.com/alwinecor/clawd-stickers)
-  (CC BY-NC-SA 4.0, unofficial fan work; the Clawd character belongs to Anthropic). It is used
-  non-commercially and unmodified; the name tag is offset so the sprite stays visible while the
-  swarm draws the page.
+- The cursors use Clawd, the little Claude character: animated stickers from
+  [alwinecor/clawd-stickers](https://github.com/alwinecor/clawd-stickers)
+  (CC BY-NC-SA 4.0, unofficial fan work; the Clawd character belongs to Anthropic). They are used
+  non-commercially and unmodified. While the swarm draws the page the agents cycle through
+  `clawd-ultrathink.gif`, `clawd-todo.gif` and `clawd-thinking.gif`; once everything is built they
+  show `clawd-passed.gif` and then doze off on `clawd-sleep.gif`. The name tag is offset so the
+  sprite stays visible while the page is drawn.
 
 ## Prerequisites
 - You must have a GitHub account.
