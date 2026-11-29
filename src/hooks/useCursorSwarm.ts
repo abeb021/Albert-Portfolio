@@ -223,7 +223,6 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       const DONUT_CHARS = '.,-~:;=!*#$@';
       const DONUT_COLS = 80;
       const DONUT_ROWS = 24;
-      const DONUT_SECONDS = 6.5;
 
       const renderDonut = (rotationA: number, rotationB: number): string => {
         const pixels: string[] = new Array(DONUT_COLS * DONUT_ROWS).fill(' ');
@@ -286,10 +285,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         const tick = (now: number) => {
           const seconds = (now - startedAt) / 1000;
           pre.textContent = renderDonut(seconds * 0.9, seconds * 0.45);
-          if (seconds >= DONUT_SECONDS) {
-            finish();
-            return;
-          }
+          // spins forever — a key press or a click is the only way out
           donutRaf = window.requestAnimationFrame(tick);
         };
         donutRaf = window.requestAnimationFrame(tick);
