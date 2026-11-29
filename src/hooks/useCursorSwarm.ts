@@ -21,8 +21,10 @@ const PARK_EASE = 0.14;
 /** Upper bound for the glide: after this the agents stick, no trailing. */
 const PARK_MAX_GLIDE_MS = 700;
 
-/** How long the rmrf sticker plays before the screen fades out, ms. */
-const RM_PLAY_MS = 5430;
+/** The sticker finishes a touch before its full loop, then the TTY takes over. */
+const RM_PLAY_MS = 4800;
+/** How long the agent visibly grows before the rmrf sticker starts, ms. */
+const RM_GROW_MS = 900;
 /** How long the first agent takes to fly to the middle of the screen, ms. */
 const DELETE_FLIGHT_MS = 800;
 
@@ -595,12 +597,31 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
         showLoginScreen();
       };
 
-      // arrived: grow and let the rmrf sticker do the damage
+      // arrived: visibly grow, then let the rmrf sticker do the damage
       const playRmrf = () => {
         const glyph = agent.cur.querySelector<HTMLImageElement>('img.cs-claude');
-        glyph?.classList.add('is-rmrf');
-        setAgentMood(instance, 0, 'rmrf');
-        later(wipe, RM_PLAY_MS);
+        if (glyph) {
+          glyph.style.animation = 'none';
+          glyph.style.transition = 'none';
+          glyph.style.transformOrigin = '50% 50%';
+          glyph.style.transform = 'scale(1)';
+        }
+
+        const growStart = performance.now();
+        const grow = () => {
+          if (!deleting) return;
+          const progress = Math.min(1, (performance.now() - growStart) / RM_GROW_MS);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          if (glyph) glyph.style.transform = `scale(${1 + 2 * eased})`;
+          if (progress < 1) {
+            deleteRaf = requestAnimationFrame(grow);
+          } else {
+            deleteRaf = 0;
+            setAgentMood(instance, 0, 'rmrf');
+            later(wipe, RM_PLAY_MS);
+          }
+        };
+        deleteRaf = requestAnimationFrame(grow);
       };
 
       const fly = () => {

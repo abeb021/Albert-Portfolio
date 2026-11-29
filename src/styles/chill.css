@@ -177,13 +177,6 @@
   .chill-tty-caret { animation: none; }
 }
 
-/* agent 1, en route to the middle of the screen, grows while playing rmrf */
-.cs-cur .cs-claude.is-rmrf {
-  animation: none;
-  transform: scale(3);
-  transform-origin: 50% 50%;
-}
-
 /* ── the spinning donut on a successful login (donut.c, a1k0n.net) ── */
 .chill-tty-donut {
   display: block;
