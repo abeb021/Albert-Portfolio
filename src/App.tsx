@@ -310,37 +310,41 @@ function App() {
           </section>
 
           <section id="chill" className="chill-section" aria-label="Chill room">
-            <div className="chill-room">
-              <div className="chill-heading">
-                <h3 className="chill-title">Chill room</h3>
-                <span className="chill-word">chilling</span>
+            <div className="chill-term">
+              <div className="chill-term-bar">
+                <span className="chill-term-dot" aria-hidden="true" />
+                <span className="chill-term-dot" aria-hidden="true" />
+                <span className="chill-term-dot" aria-hidden="true" />
+                <span className="chill-term-title">chill room</span>
+                <span className="chill-term-sub">chilling</span>
               </div>
-              <div className="chill-chat" role="group" aria-label="Agent chat">
-                <div className="chill-chat-head">
-                  <span className="chill-chat-dot" aria-hidden="true" />
-                </div>
-                <div className="chill-chat-actions">
+              <div className="chill-term-body">
+                <div className="chill-cmd-line">
+                  <span className="chill-prompt" aria-hidden="true">$</span>
                   <button
                     type="button"
-                    className="chill-chat-action"
+                    className="chill-cmd"
                     onClick={rebuild}
                   >
-                    ↺ rebuild everything
-                  </button>
-                  <button
-                    type="button"
-                    className="chill-chat-action"
-                    onClick={deleteEverything}
-                  >
-                    ✕ delete everything
+                    rebuild everything
                   </button>
                 </div>
+                <div className="chill-cmd-line">
+                  <span className="chill-prompt" aria-hidden="true">$</span>
+                  <button
+                    type="button"
+                    className="chill-cmd"
+                    onClick={deleteEverything}
+                  >
+                    delete everything
+                  </button>
+                </div>
+                <ul className="chill-seats">
+                  {CHILL_SEATS.map((seat) => (
+                    <li className="chill-seat" key={seat} aria-hidden="true" />
+                  ))}
+                </ul>
               </div>
-              <ul className="chill-seats">
-                {CHILL_SEATS.map((seat) => (
-                  <li className="chill-seat" key={seat} aria-hidden="true" />
-                ))}
-              </ul>
             </div>
           </section>
         </main>

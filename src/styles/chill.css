@@ -1,8 +1,7 @@
 /* ── CHILL ROOM ──
-   Cold, dark easter egg at the bottom of the page. Full opacity, dark look:
-   the agents never build it — it just sits there with empty seats where they
-   cool off once the last section is done. It also carries a tiny agent chat
-   with "rebuild everything" / "delete everything" shortcuts. */
+   Minimal terminal window at the bottom of the page. The agents never build
+   it — it just sits there with empty seats where they cool off once the last
+   section is done. It also carries the rebuild / delete actions. */
 
 .chill-section {
   display: flex;
@@ -10,128 +9,109 @@
   padding: 48px 0 60px;
 }
 
-.chill-room {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 26px 22px;
-  border: 1px solid rgba(158, 190, 226, 0.22);
+.chill-term {
+  width: min(300px, 100%);
+  overflow: hidden;
+  border: 1px solid #1d2733;
   border-radius: 6px;
-  background: rgba(9, 13, 19, 0.94);
-  box-shadow:
-    inset 0 0 30px rgba(158, 190, 226, 0.06),
-    0 14px 40px rgba(0, 0, 0, 0.55);
-  transform: rotate(-0.4deg);
-}
-
-/* ── heading ── */
-.chill-heading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.chill-title {
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: #e4edf6;
-  text-transform: none;
-}
-
-.chill-word {
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  color: #7d93ab;
-  user-select: none;
-}
-
-/* ── agent chat ── */
-.chill-chat {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 252px;
-  padding: 12px 14px;
-  border: 1px solid rgba(158, 190, 226, 0.16);
-  border-radius: 10px;
-  background: rgba(158, 190, 226, 0.05);
+  background: #0a0e13;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
   text-align: left;
 }
 
-.chill-chat-head {
+/* ── window chrome ── */
+.chill-term-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--body-font);
-  font-size: 0.5rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #a7bdd6;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #141c26;
+  background: #0d1218;
 }
 
-.chill-chat-dot {
-  width: 6px;
-  height: 6px;
+.chill-term-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #9fc3e8;
-  box-shadow: 0 0 8px rgba(140, 180, 230, 0.9);
+  background: #2a3846;
 }
 
-.chill-chat-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chill-chat-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 1px solid rgba(158, 190, 226, 0.28);
-  border-radius: 999px;
-  background: rgba(158, 190, 226, 0.08);
-  color: #dbe7f4;
+.chill-term-title {
+  margin-left: 8px;
   font-family: var(--body-font);
   font-size: 0.56rem;
-  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  color: #7b8ea1;
 }
 
-.chill-chat-action:hover {
-  border-color: rgba(158, 190, 226, 0.55);
-  background: rgba(158, 190, 226, 0.16);
+.chill-term-sub {
+  margin-left: auto;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.6rem;
+  color: #4f6073;
+}
+
+/* ── body: two command lines ── */
+.chill-term-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 14px;
+}
+
+.chill-cmd-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chill-prompt {
+  font-family: var(--body-font);
+  font-size: 0.72rem;
+  color: #4f6073;
+  flex-shrink: 0;
+}
+
+.chill-cmd {
+  flex: 1;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #cfdbe7;
+  font-family: var(--body-font);
+  font-size: 0.7rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.chill-cmd:hover {
+  background: rgba(158, 190, 226, 0.09);
   color: #ffffff;
 }
 
-.chill-chat-action:active {
-  transform: translateY(1px);
+.chill-cmd:active {
+  background: rgba(158, 190, 226, 0.14);
 }
 
 /* ── empty seats (agents land here) ── */
 .chill-seats {
   display: flex;
-  gap: 18px;
-  margin: 0;
-  padding: 0;
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 0 0 0 2px;
   list-style: none;
 }
 
 .chill-seat {
-  width: 22px;
-  height: 22px;
-  border: 1px dashed rgba(160, 195, 235, 0.38);
+  width: 18px;
+  height: 18px;
+  border: 1px dashed rgba(160, 195, 235, 0.25);
   border-radius: 50%;
-  background: rgba(160, 195, 235, 0.06);
+  background: transparent;
 }
 
 /* ── the delete-everything mini terminal ── */
@@ -145,9 +125,9 @@
   gap: 8px;
   padding: 12px 16px;
   transform: translate(-50%, -50%);
-  border: 1px solid rgba(158, 190, 226, 0.25);
-  border-radius: 8px;
-  background: rgba(6, 10, 16, 0.92);
+  border: 1px solid #1d2733;
+  border-radius: 6px;
+  background: rgba(10, 14, 19, 0.94);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   box-shadow: 0 14px 44px rgba(0, 0, 0, 0.65);
@@ -160,7 +140,7 @@
 }
 
 .chill-rm-prompt .sign {
-  color: #7f97b1;
+  color: #4f6073;
 }
 
 .chill-rm-prompt .caret {
@@ -221,11 +201,10 @@
 }
 
 @media (max-width: 768px) {
-  .chill-room { padding: 16px 18px 18px; }
-  .chill-chat { width: min(252px, 100%); }
+  .chill-term { width: min(300px, 100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chill-room { transform: none; }
-  .chill-rm-prompt .caret { animation: none; }
+  .chill-rm-prompt .caret,
+  .chill-tty-caret { animation: none; }
 }
