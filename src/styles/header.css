@@ -31,12 +31,6 @@
   color: var(--text);
 }
 
-.name-title::after {
-  content: '_';
-  color: var(--accent);
-  animation: blink-cursor 1s ease-in-out infinite;
-}
-
 /* ── TAGLINE ── */
 .tagline {
   display: block;
