@@ -10,17 +10,12 @@
 
 .university-logo { flex-shrink: 0; }
 
-.logo-3d {
-  width: 64px; height: 64px;
-  background: var(--ac-fill);
-  border: 1px solid var(--ac-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--display-font);
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--accent);
+.university-logo-img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 22%, transparent));
 }
 
 .education-details h3 {

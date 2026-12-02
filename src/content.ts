@@ -25,7 +25,7 @@ export type SiteContent = {
     university: string;
     program: string;
     description: string;
-    logoInitials: string;
+    logo: string;
   };
   footerName: string;
 };
@@ -105,7 +105,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       program: 'Computer Science Program',
       description:
         "Studying at one of Russia's most innovative technical universities, focusing on cutting-edge technology and computer science.",
-      logoInitials: 'IU',
+      logo: '/innopolis-logo.png',
     },
     footerName: 'Albert',
   },
@@ -175,7 +175,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       program: 'Программа Computer Science',
       description:
         'Учусь в одном из самых инновационных технических вузов России; фокус — передовые технологии и компьютерные науки.',
-      logoInitials: 'ИУ',
+      logo: '/innopolis-logo.png',
     },
     footerName: 'Альберт',
   },

@@ -36,7 +36,7 @@ export const education = {
   university: "Innopolis University",
   program: "Computer Science Program",
   description: "Studying at one of Russia's most innovative technical universities, focusing on cutting-edge technology and computer science.",
-  logoInitials: "IU",
+  logo: "/innopolis-logo.png",
 };
 
 export const techStack: Record<string, TechItem[]> = {

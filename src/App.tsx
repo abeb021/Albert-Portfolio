@@ -287,7 +287,14 @@ function App() {
             <h2>{c.sections.education}</h2>
             <div className="education-card">
               <div className="university-logo">
-                <div className="logo-3d">{c.education.logoInitials}</div>
+                <img
+                  src={c.education.logo}
+                  alt={`${c.education.university} logo`}
+                  className="university-logo-img"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                />
               </div>
               <div className="education-details">
                 <h3>{c.education.university}</h3>
