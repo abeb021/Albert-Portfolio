@@ -23,10 +23,13 @@
 
   // ── Overlay ──
   var _kf = document.createElement('style');
-  _kf.textContent = '@keyframes _nuhuh{0%{opacity:0;transform:translate(-50%,-52%) scale(0.88)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}';
+  _kf.textContent =
+    '@keyframes _nuhuh{0%{opacity:0;transform:translate(-50%,-52%) scale(0.88)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}' +
+    '.nuhuh-overlay{position:fixed;top:50%;left:50%;font-family:Syne,sans-serif;font-size:3.5rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#C5F037;pointer-events:none;z-index:999999;opacity:0;white-space:nowrap;transform:translate(-50%,-50%);}' +
+    '@media (max-width:600px){.nuhuh-overlay{font-size:clamp(1.6rem,9vw,3rem);white-space:normal;width:max-content;max-width:12ch;text-align:center;line-height:1;}}';
   document.head.appendChild(_kf);
   var _el = document.createElement('div');
-  _el.style.cssText = 'position:fixed;top:50%;left:50%;font-family:Syne,sans-serif;font-size:3.5rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#C5F037;pointer-events:none;z-index:999999;opacity:0;white-space:nowrap;';
+  _el.className = 'nuhuh-overlay';
   document.body.appendChild(_el);
 
   function _block() {
