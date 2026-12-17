@@ -3,8 +3,9 @@ import { useEffect, useRef } from 'react';
 /**
  * Hero wave field, adapted from the OpenCode mobile app's Resonance
  * onboarding screen: a lattice of small needles driven by travelling
- * concentric waves, a ripple under a resting/dragging pointer, and damped
- * ripples left where the pointer lands. Rendered on a 2D canvas so it stays
+ * concentric waves. Hovering emits travelling ripples across the field (no
+ * ring stuck to the cursor) and combs the needles along the stroke; clicking
+ * leaves a stronger ripple. Rendered on a 2D canvas so it stays
  * self-contained and cheap; colours follow the selected accent.
  */
 
@@ -22,8 +23,9 @@ interface Cell {
   y: number;
   r: number;
   theta: number;
-  drift: number;
-  jitter: number;
+  /** Unit tangent to the concentric wave shells at this cell. */
+  tx: number;
+  ty: number;
 }
 
 interface Ripple {
@@ -37,10 +39,10 @@ interface PointerState {
   x: number;
   y: number;
   inside: boolean;
-  down: boolean;
   lastX: number;
   lastY: number;
   lastMoveAt: number;
+  lastRippleAt: number;
   vx: number;
   vy: number;
   energy: number;
@@ -51,13 +53,6 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smoothstep = (edge0: number, edge1: number, x: number) => {
   const t = clamp01((x - edge0) / (edge1 - edge0));
   return t * t * (3 - 2 * t);
-};
-
-const hash = (x: number, y: number, seed: number) => {
-  let n = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
-  n = (n ^ (n >>> 13)) * 1274126177;
-  n = n ^ (n >>> 16);
-  return (n >>> 0) / 4294967295;
 };
 
 const parseHex = (hex: string): [number, number, number] => {
@@ -159,13 +154,14 @@ function WaveField({ accent }: WaveFieldProps) {
           const y = originY + iy * pitch;
           const dx = x - originX;
           const dy = y - originY;
+          const theta = Math.atan2(dy, dx);
           nextCells.push({
             x,
             y,
             r: Math.sqrt(dx * dx + dy * dy),
-            theta: Math.atan2(dy, dx),
-            drift: hash(ix, iy, 7),
-            jitter: hash(ix, iy, 19) - 0.5,
+            theta,
+            tx: -Math.sin(theta),
+            ty: Math.cos(theta),
           });
         }
       }
@@ -176,25 +172,30 @@ function WaveField({ accent }: WaveFieldProps) {
       x: 0,
       y: 0,
       inside: false,
-      down: false,
       lastX: 0,
       lastY: 0,
       lastMoveAt: 0,
+      lastRippleAt: 0,
       vx: 0,
       vy: 0,
       energy: 0,
     };
     const ripples: Ripple[] = [];
 
+    const spawnRipple = (x: number, y: number, amp: number) => {
+      if (ripples.length >= 5) ripples.shift();
+      ripples.push({ x, y, born: time, amp });
+    };
+
     const draw = (dt: number) => {
       rebuildPalette();
       ctx.clearRect(0, 0, width, height);
       for (let i = 0; i < BUCKETS; i += 1) buckets[i].length = 0;
 
-      // Pointer pressure/wake relaxes when the pointer rests or leaves.
+      // Pointer wake relaxes when the pointer rests or leaves.
       const nowMs = performance.now();
       const moving = pointer.inside && nowMs - pointer.lastMoveAt < 150;
-      const targetEnergy = moving ? 1 : pointer.inside && pointer.down ? 0.85 : 0;
+      const targetEnergy = moving ? 1 : 0;
       const ease = 1 - Math.exp(-dt * (targetEnergy > pointer.energy ? 14 : 2.4));
       pointer.energy += (targetEnergy - pointer.energy) * ease;
       if (pointer.energy < 0.002) pointer.energy = 0;
@@ -230,25 +231,31 @@ function WaveField({ accent }: WaveFieldProps) {
         if (mask < 0.012) continue;
 
         const fall = 1 / (1 + c.r / fallScale);
-        const breath =
-          0.55 + 0.45 * Math.sin(c.x * 0.011 + c.y * 0.007 + time * 0.22 + c.drift * 4);
+        // Smooth deterministic fields (no per-cell noise): the pattern is
+        // stable frame to frame and only evolves with the waves.
+        const breath = 0.55 + 0.45 * Math.sin(c.x * 0.011 + c.y * 0.007 + time * 0.22);
         const asym =
           0.62 +
-          0.52 * (0.5 + 0.5 * Math.sin(c.theta - time * 0.22 + (c.drift - 0.5) * 2.4));
+          0.52 *
+            (0.5 +
+              0.5 *
+                Math.sin(
+                  c.theta - time * 0.22 + 0.9 * Math.sin(c.theta * 3 - c.r * 0.012),
+                ));
         const aA = 0.88 * breath * asym * fall;
 
         const phase1 = k * c.r - omega * time;
-        const warp = (c.drift - 0.5) * 1.8;
+        const warp = 1.1 * Math.sin(c.x * 0.013 + c.y * 0.009 - time * 0.07);
         const phase2 = 1.48 * k * c.r - omega * 1.29 * time + 1.9 + warp;
 
         let zr = aA * (Math.cos(phase1) + 0.32 * Math.cos(phase2));
         let zi = aA * (Math.sin(phase1) + 0.32 * Math.sin(phase2));
 
         let lift = 0;
-        const baseAngle = c.theta + Math.PI / 2;
-        const jitterAmt = c.jitter * (0.85 + 0.35 * Math.sin(c.theta * 2 + time * 0.24 + c.drift * 3));
-        let ox = Math.cos(baseAngle + jitterAmt);
-        let oy = Math.sin(baseAngle + jitterAmt);
+        // Needles follow the shells deterministically; dragging combs them
+        // along the stroke direction.
+        let ox = c.tx;
+        let oy = c.ty;
 
         if (pointerActive) {
           const dx = c.x - pointer.x;
@@ -257,20 +264,9 @@ function WaveField({ accent }: WaveFieldProps) {
           const reach2 = pointerReach * pointerReach * 3.4;
           if (d2 < reach2) {
             const f = Math.exp(-d2 * pointerInv2) * pointer.energy;
-            if (f > 0.004) {
-              const d = Math.sqrt(d2) + 0.0001;
-              const localPhase = k * 1.5 * d - time * 5;
-              const aC = f * 0.85;
-              zr += aC * Math.cos(localPhase);
-              zi += aC * Math.sin(localPhase);
-              lift += f * 0.8;
-              // Needles ring around the finger and comb along a drag.
-              ox += (-dy / d) * aC * 2.2;
-              oy += (dx / d) * aC * 2.2;
-              if (moving && pointer.energy > 0.05) {
-                ox += pointer.vx * 2.4 * f;
-                oy += pointer.vy * 2.4 * f;
-              }
+            if (f > 0.004 && moving && pointer.energy > 0.05) {
+              ox += pointer.vx * 2.4 * f;
+              oy += pointer.vy * 2.4 * f;
             }
           }
         }
@@ -309,9 +305,17 @@ function WaveField({ accent }: WaveFieldProps) {
 
         const coh = 0.62 + 0.38 * Math.sqrt(Math.min(1, e * 1.35));
         const hl = pitch * (0.045 + 0.47 * Math.pow(e, 0.78)) * coh;
-        const oLen = Math.sqrt(ox * ox + oy * oy) || 1;
-        const dx = (ox / oLen) * hl;
-        const dy = (oy / oLen) * hl;
+        // Gentle deterministic curl at rest that flattens on the crests, so
+        // the waves read as clean concentric arcs.
+        const twist =
+          0.3 * Math.sin(c.theta * 2 + c.r * 0.014 - time * 0.2) * (1 - 0.8 * e);
+        const twistCos = Math.cos(twist);
+        const twistSin = Math.sin(twist);
+        const rx = ox * twistCos - oy * twistSin;
+        const ry = ox * twistSin + oy * twistCos;
+        const oLen = Math.sqrt(rx * rx + ry * ry) || 1;
+        const dx = (rx / oLen) * hl;
+        const dy = (ry / oLen) * hl;
         const bucket = buckets[index];
         bucket.push(c.x - dx, c.y - dy, c.x + dx, c.y + dy);
       }
@@ -398,6 +402,15 @@ function WaveField({ accent }: WaveFieldProps) {
         return;
       }
       const nowMs = performance.now();
+      const wasInside = pointer.inside;
+      if (!wasInside) {
+        pointer.lastX = point.x;
+        pointer.lastY = point.y;
+        pointer.vx = 0;
+        pointer.vy = 0;
+        pointer.lastMoveAt = 0;
+        pointer.lastRippleAt = 0;
+      }
       const dx = point.x - pointer.lastX;
       const dy = point.y - pointer.lastY;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -411,7 +424,12 @@ function WaveField({ accent }: WaveFieldProps) {
       pointer.lastX = point.x;
       pointer.lastY = point.y;
       pointer.inside = true;
-      if (pointer.down) pointer.lastMoveAt = nowMs;
+      // Hovering emits a travelling wave ripple across the lattice instead
+      // of pinning a ring to the cursor.
+      if (!wasInside || nowMs - pointer.lastRippleAt > 320) {
+        pointer.lastRippleAt = nowMs;
+        spawnRipple(point.x, point.y, wasInside ? 0.6 : 0.7);
+      }
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -423,14 +441,9 @@ function WaveField({ accent }: WaveFieldProps) {
       pointer.lastX = point.x;
       pointer.lastY = point.y;
       pointer.inside = true;
-      pointer.down = true;
       pointer.lastMoveAt = performance.now();
-      if (ripples.length >= 4) ripples.shift();
-      ripples.push({ x: point.x, y: point.y, born: time, amp: 1 });
-    };
-
-    const onPointerUp = () => {
-      pointer.down = false;
+      pointer.lastRippleAt = pointer.lastMoveAt;
+      spawnRipple(point.x, point.y, 1);
     };
 
     const onPointerLeave = () => {
@@ -461,8 +474,6 @@ function WaveField({ accent }: WaveFieldProps) {
     if (!reduceMotion) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       window.addEventListener('pointerdown', onPointerDown, { passive: true });
-      window.addEventListener('pointerup', onPointerUp, { passive: true });
-      window.addEventListener('pointercancel', onPointerUp, { passive: true });
       document.documentElement.addEventListener('pointerleave', onPointerLeave);
       raf = requestAnimationFrame(frame);
     }
@@ -474,8 +485,6 @@ function WaveField({ accent }: WaveFieldProps) {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       redrawRef.current = null;
     };
