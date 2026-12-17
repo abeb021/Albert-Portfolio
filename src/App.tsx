@@ -3,6 +3,7 @@ import './style.css';
 import { techStack, contact } from './config';
 import { siteContent, type Locale } from './content';
 import { useCursorSwarm } from './hooks/useCursorSwarm';
+import WaveField from './components/WaveField';
 
 const ACCENTS = ['#C5F037', '#00E5FF', '#4F8BFF', '#FF8C42', '#FF3B52', '#B668FF', '#FFD100'];
 const CHILL_SEATS = ['seat-1', 'seat-2', 'seat-3'];
@@ -303,6 +304,8 @@ function App() {
       <main>
         {/* Pl. 00 — Cover / Hero */}
         <section className="plate hero-plate" data-tone="base" data-plate="00" id="top">
+          <WaveField accent={accentColor} />
+          <div className="hero-wave-shade" aria-hidden="true" />
           <div className="hero-canvas">
             <div className="command-prompt" aria-hidden="true">
               <div>

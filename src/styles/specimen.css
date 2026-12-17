@@ -117,8 +117,10 @@ body.sheet-open{overflow:hidden}
 .contents-list a:hover .n,.contents-list a.is-active .n{color:var(--link)}
 
 /* ── HERO (Pl. 00) ── */
-.hero-plate{min-height:calc(100svh - var(--topbar-h));display:flex;flex-direction:column;padding-bottom:var(--pad)}
-.hero-canvas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(2rem,8vh,5.5rem) 0 clamp(2rem,5vh,3.5rem);position:relative}
+.hero-plate{min-height:calc(100svh - var(--topbar-h));display:flex;flex-direction:column;padding-bottom:var(--pad);overflow:hidden}
+.wave-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
+.hero-wave-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 62% 54% at 50% 47%,rgba(12,12,12,.70) 0%,rgba(12,12,12,.44) 44%,rgba(12,12,12,.10) 74%,rgba(12,12,12,0) 100%)}
+.hero-canvas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(2rem,8vh,5.5rem) 0 clamp(2rem,5vh,3.5rem);position:relative;z-index:2}
 .command-prompt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-family:var(--font-mono);font-size:13px;line-height:1.9;letter-spacing:.01em;margin-bottom:clamp(1.4rem,4vh,2.6rem)}
 .command-prompt .u{color:var(--accent)}
 .command-prompt .p{color:var(--weak)}

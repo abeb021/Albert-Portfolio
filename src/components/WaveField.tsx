@@ -1,0 +1,487 @@
+import { useEffect, useRef } from 'react';
+
+/**
+ * Hero wave field, adapted from the OpenCode mobile app's Resonance
+ * onboarding screen: a lattice of small needles driven by travelling
+ * concentric waves, a ripple under a resting/dragging pointer, and damped
+ * ripples left where the pointer lands. Rendered on a 2D canvas so it stays
+ * self-contained and cheap; colours follow the selected accent.
+ */
+
+const TWO_PI = Math.PI * 2;
+const E_BINS = 8;
+const A_BINS = 6;
+const BUCKETS = E_BINS * A_BINS;
+
+interface WaveFieldProps {
+  accent: string;
+}
+
+interface Cell {
+  x: number;
+  y: number;
+  r: number;
+  theta: number;
+  drift: number;
+  jitter: number;
+}
+
+interface Ripple {
+  x: number;
+  y: number;
+  born: number;
+  amp: number;
+}
+
+interface PointerState {
+  x: number;
+  y: number;
+  inside: boolean;
+  down: boolean;
+  lastX: number;
+  lastY: number;
+  lastMoveAt: number;
+  vx: number;
+  vy: number;
+  energy: number;
+}
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+const smoothstep = (edge0: number, edge1: number, x: number) => {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+};
+
+const hash = (x: number, y: number, seed: number) => {
+  let n = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+  n = (n ^ (n >>> 13)) * 1274126177;
+  n = n ^ (n >>> 16);
+  return (n >>> 0) / 4294967295;
+};
+
+const parseHex = (hex: string): [number, number, number] => {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return [79, 139, 255];
+  const value = parseInt(match[1], 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+};
+
+function WaveField({ accent }: WaveFieldProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const accentRef = useRef(accent);
+  const redrawRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    accentRef.current = accent;
+    redrawRef.current?.();
+  }, [accent]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = 0;
+    let height = 0;
+    let pitch = 15;
+    let originX = 0;
+    let originY = 0;
+    let cells: Cell[] = [];
+    let time = reduceMotion ? 2.6 : 0;
+    let visible = true;
+    let raf = 0;
+    let lastFrame = 0;
+
+    const buckets: number[][] = [];
+    for (let i = 0; i < BUCKETS; i += 1) buckets.push([]);
+
+    /** Per energy/alpha bucket: crisp needle colour, and the soft glow wash. */
+    let palette: string[] = [];
+    let glowPalette: string[] = [];
+    let paletteAccent = '';
+
+    const rebuildPalette = () => {
+      const source = accentRef.current;
+      if (source === paletteAccent && palette.length === BUCKETS) return;
+      paletteAccent = source;
+      const [ar, ag, ab] = parseHex(source);
+      palette = new Array(BUCKETS);
+      glowPalette = new Array(BUCKETS);
+      for (let e = 0; e < E_BINS; e += 1) {
+        const level = (e + 0.5) / E_BINS;
+        // Low needles stay mostly ink; crests take on the accent colour.
+        const tint = Math.min(1, 0.14 + Math.pow(level, 1.15) * 0.95);
+        const r = Math.round(250 + (ar - 250) * tint);
+        const g = Math.round(250 + (ag - 250) * tint);
+        const b = Math.round(250 + (ab - 250) * tint);
+        for (let a = 0; a < A_BINS; a += 1) {
+          const alpha = (a + 0.5) / A_BINS;
+          const index = e * A_BINS + a;
+          palette[index] = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+          glowPalette[index] = `rgba(${r},${g},${b},${(alpha * 0.16).toFixed(3)})`;
+        }
+      }
+    };
+
+    const rebuildGrid = () => {
+      const rect = canvas.getBoundingClientRect();
+      const nextW = Math.max(1, rect.width);
+      const nextH = Math.max(1, rect.height);
+      if (nextW === width && nextH === height && cells.length) return;
+
+      width = nextW;
+      height = nextH;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      pitch = width < 640 ? 12 : 15;
+      while ((width / pitch) * (height / pitch) > 5200) pitch += 1;
+
+      originX = width * 0.5;
+      originY = height * 0.47;
+
+      const minIX = Math.ceil(-originX / pitch);
+      const maxIX = Math.floor((width - originX) / pitch);
+      const minIY = Math.ceil(-originY / pitch);
+      const maxIY = Math.floor((height - originY) / pitch);
+
+      const nextCells: Cell[] = [];
+      for (let iy = minIY; iy <= maxIY; iy += 1) {
+        for (let ix = minIX; ix <= maxIX; ix += 1) {
+          const x = originX + ix * pitch;
+          const y = originY + iy * pitch;
+          const dx = x - originX;
+          const dy = y - originY;
+          nextCells.push({
+            x,
+            y,
+            r: Math.sqrt(dx * dx + dy * dy),
+            theta: Math.atan2(dy, dx),
+            drift: hash(ix, iy, 7),
+            jitter: hash(ix, iy, 19) - 0.5,
+          });
+        }
+      }
+      cells = nextCells;
+    };
+
+    const pointer: PointerState = {
+      x: 0,
+      y: 0,
+      inside: false,
+      down: false,
+      lastX: 0,
+      lastY: 0,
+      lastMoveAt: 0,
+      vx: 0,
+      vy: 0,
+      energy: 0,
+    };
+    const ripples: Ripple[] = [];
+
+    const draw = (dt: number) => {
+      rebuildPalette();
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < BUCKETS; i += 1) buckets[i].length = 0;
+
+      // Pointer pressure/wake relaxes when the pointer rests or leaves.
+      const nowMs = performance.now();
+      const moving = pointer.inside && nowMs - pointer.lastMoveAt < 150;
+      const targetEnergy = moving ? 1 : pointer.inside && pointer.down ? 0.85 : 0;
+      const ease = 1 - Math.exp(-dt * (targetEnergy > pointer.energy ? 14 : 2.4));
+      pointer.energy += (targetEnergy - pointer.energy) * ease;
+      if (pointer.energy < 0.002) pointer.energy = 0;
+
+      // Drop expired ripples.
+      for (let i = ripples.length - 1; i >= 0; i -= 1) {
+        if (time - ripples[i].born > 2.2) ripples.splice(i, 1);
+      }
+
+      const k = TWO_PI / (10 * pitch);
+      const omega = 1.22;
+      const fallScale = Math.max(240, Math.min(440, Math.min(width, height) * 0.55));
+      const edgeFade = Math.max(36, Math.min(90, Math.min(width, height) * 0.16));
+      const pointerReach = Math.max(84, pitch * 7);
+      const pointerInv2 = 1 / (2 * (pointerReach * 0.5) * (pointerReach * 0.5));
+      const pointerActive = pointer.energy > 0.003 && pointer.inside;
+
+      const activeRipples: { x: number; y: number; age: number; amp: number }[] = [];
+      for (let i = 0; i < ripples.length; i += 1) {
+        const age = time - ripples[i].born;
+        if (age < 0 || age > 2.2) continue;
+        activeRipples.push({ x: ripples[i].x, y: ripples[i].y, age, amp: ripples[i].amp });
+      }
+
+      for (let ci = 0; ci < cells.length; ci += 1) {
+        const c = cells[ci];
+
+        const mask =
+          smoothstep(0, edgeFade, c.x) *
+          smoothstep(0, edgeFade, width - c.x) *
+          smoothstep(0, edgeFade, c.y) *
+          smoothstep(0, edgeFade, height - c.y);
+        if (mask < 0.012) continue;
+
+        const fall = 1 / (1 + c.r / fallScale);
+        const breath =
+          0.55 + 0.45 * Math.sin(c.x * 0.011 + c.y * 0.007 + time * 0.22 + c.drift * 4);
+        const asym =
+          0.62 +
+          0.52 * (0.5 + 0.5 * Math.sin(c.theta - time * 0.22 + (c.drift - 0.5) * 2.4));
+        const aA = 0.88 * breath * asym * fall;
+
+        const phase1 = k * c.r - omega * time;
+        const warp = (c.drift - 0.5) * 1.8;
+        const phase2 = 1.48 * k * c.r - omega * 1.29 * time + 1.9 + warp;
+
+        let zr = aA * (Math.cos(phase1) + 0.32 * Math.cos(phase2));
+        let zi = aA * (Math.sin(phase1) + 0.32 * Math.sin(phase2));
+
+        let lift = 0;
+        const baseAngle = c.theta + Math.PI / 2;
+        const jitterAmt = c.jitter * (0.85 + 0.35 * Math.sin(c.theta * 2 + time * 0.24 + c.drift * 3));
+        let ox = Math.cos(baseAngle + jitterAmt);
+        let oy = Math.sin(baseAngle + jitterAmt);
+
+        if (pointerActive) {
+          const dx = c.x - pointer.x;
+          const dy = c.y - pointer.y;
+          const d2 = dx * dx + dy * dy;
+          const reach2 = pointerReach * pointerReach * 3.4;
+          if (d2 < reach2) {
+            const f = Math.exp(-d2 * pointerInv2) * pointer.energy;
+            if (f > 0.004) {
+              const d = Math.sqrt(d2) + 0.0001;
+              const localPhase = k * 1.5 * d - time * 5;
+              const aC = f * 0.85;
+              zr += aC * Math.cos(localPhase);
+              zi += aC * Math.sin(localPhase);
+              lift += f * 0.8;
+              // Needles ring around the finger and comb along a drag.
+              ox += (-dy / d) * aC * 2.2;
+              oy += (dx / d) * aC * 2.2;
+              if (moving && pointer.energy > 0.05) {
+                ox += pointer.vx * 2.4 * f;
+                oy += pointer.vy * 2.4 * f;
+              }
+            }
+          }
+        }
+
+        for (let r = 0; r < activeRipples.length; r += 1) {
+          const rip = activeRipples[r];
+          const dx = c.x - rip.x;
+          const dy = c.y - rip.y;
+          const d = Math.sqrt(dx * dx + dy * dy) + 0.0001;
+          const behind = 14 + 190 * rip.age - d;
+          if (behind < -22 || behind > 520) continue;
+          const a =
+            0.95 *
+            rip.amp *
+            Math.exp(-1.05 * rip.age) *
+            smoothstep(-22, 8, behind) *
+            Math.exp(-Math.max(behind, 0) / 84);
+          if (a < 0.006) continue;
+          zr += a * Math.cos(k * 1.25 * behind);
+          zi += a * Math.sin(k * 1.25 * behind);
+          lift += a * 0.65;
+          ox += (-dy / d) * a * 2.4;
+          oy += (dx / d) * a * 2.4;
+        }
+
+        const env = Math.sqrt(zr * zr + zi * zi);
+        const crestX = 0.5 + 0.5 * (zr / (env + 0.0001));
+        const crest = Math.pow(crestX, 1.35);
+        let e = env * crest * 1.55 + lift;
+        e = e > 1 ? 1 : e < 0 ? 0 : e;
+
+        const eBin = Math.min(E_BINS - 1, Math.floor(Math.pow(e, 0.72) * E_BINS));
+        const alpha = (0.18 + 0.82 * Math.pow(e, 0.6)) * mask * 0.92;
+        const aBin = Math.min(A_BINS - 1, Math.max(0, Math.floor(alpha * A_BINS)));
+        const index = eBin * A_BINS + aBin;
+
+        const coh = 0.62 + 0.38 * Math.sqrt(Math.min(1, e * 1.35));
+        const hl = pitch * (0.045 + 0.47 * Math.pow(e, 0.78)) * coh;
+        const oLen = Math.sqrt(ox * ox + oy * oy) || 1;
+        const dx = (ox / oLen) * hl;
+        const dy = (oy / oLen) * hl;
+        const bucket = buckets[index];
+        bucket.push(c.x - dx, c.y - dy, c.x + dx, c.y + dy);
+      }
+
+      // Soft glow pass under the crisp needles.
+      ctx.lineCap = 'round';
+      ctx.globalCompositeOperation = 'lighter';
+      for (let e = 4; e < E_BINS; e += 1) {
+        const level = (e + 0.5) / E_BINS;
+        const glowWidth = 2.6 + level * 2.4;
+        for (let a = 0; a < A_BINS; a += 1) {
+          const index = e * A_BINS + a;
+          const points = buckets[index];
+          if (!points.length) continue;
+          ctx.strokeStyle = glowPalette[index];
+          ctx.lineWidth = glowWidth;
+          ctx.beginPath();
+          for (let p = 0; p < points.length; p += 4) {
+            ctx.moveTo(points[p], points[p + 1]);
+            ctx.lineTo(points[p + 2], points[p + 3]);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Crisp needles.
+      ctx.globalCompositeOperation = 'source-over';
+      for (let e = 0; e < E_BINS; e += 1) {
+        const level = (e + 0.5) / E_BINS;
+        const lineWidth = 0.75 + level * 1.15;
+        for (let a = 0; a < A_BINS; a += 1) {
+          const index = e * A_BINS + a;
+          const points = buckets[index];
+          if (!points.length) continue;
+          ctx.strokeStyle = palette[index];
+          ctx.lineWidth = lineWidth;
+          ctx.beginPath();
+          for (let p = 0; p < points.length; p += 4) {
+            ctx.moveTo(points[p], points[p + 1]);
+            ctx.lineTo(points[p + 2], points[p + 3]);
+          }
+          ctx.stroke();
+        }
+      }
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (!visible || document.hidden) {
+        lastFrame = 0;
+        return;
+      }
+      const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
+      lastFrame = now;
+      time += dt;
+      draw(dt);
+    };
+
+    const redrawStatic = () => {
+      rebuildGrid();
+      rebuildPalette();
+      draw(0);
+    };
+    redrawRef.current = redrawStatic;
+
+    const onResize = () => {
+      rebuildGrid();
+      if (reduceMotion) draw(0);
+    };
+
+    const localPoint = (event: PointerEvent): { x: number; y: number } | null => {
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null;
+      return { x, y };
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (reduceMotion) return;
+      const point = localPoint(event);
+      if (!point) {
+        pointer.inside = false;
+        return;
+      }
+      const nowMs = performance.now();
+      const dx = point.x - pointer.lastX;
+      const dy = point.y - pointer.lastY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 0.5) {
+        pointer.vx = dx / dist;
+        pointer.vy = dy / dist;
+        pointer.lastMoveAt = nowMs;
+      }
+      pointer.x = point.x;
+      pointer.y = point.y;
+      pointer.lastX = point.x;
+      pointer.lastY = point.y;
+      pointer.inside = true;
+      if (pointer.down) pointer.lastMoveAt = nowMs;
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (reduceMotion) return;
+      const point = localPoint(event);
+      if (!point) return;
+      pointer.x = point.x;
+      pointer.y = point.y;
+      pointer.lastX = point.x;
+      pointer.lastY = point.y;
+      pointer.inside = true;
+      pointer.down = true;
+      pointer.lastMoveAt = performance.now();
+      if (ripples.length >= 4) ripples.shift();
+      ripples.push({ x: point.x, y: point.y, born: time, amp: 1 });
+    };
+
+    const onPointerUp = () => {
+      pointer.down = false;
+    };
+
+    const onPointerLeave = () => {
+      pointer.inside = false;
+    };
+
+    rebuildGrid();
+    rebuildPalette();
+    draw(0);
+
+    let observer: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          visible = entries.some((entry) => entry.isIntersecting);
+          if (!visible) lastFrame = 0;
+        },
+        { rootMargin: '80px' },
+      );
+      observer.observe(canvas);
+    }
+
+    const resizeObserver =
+      'ResizeObserver' in window ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(canvas);
+    window.addEventListener('resize', onResize, { passive: true });
+
+    if (!reduceMotion) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerdown', onPointerDown, { passive: true });
+      window.addEventListener('pointerup', onPointerUp, { passive: true });
+      window.addEventListener('pointercancel', onPointerUp, { passive: true });
+      document.documentElement.addEventListener('pointerleave', onPointerLeave);
+      raf = requestAnimationFrame(frame);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer?.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+      redrawRef.current = null;
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="wave-field" aria-hidden="true" data-cs-ignore="true" />;
+}
+
+export default WaveField;
