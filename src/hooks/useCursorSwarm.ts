@@ -134,8 +134,8 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       speed: BASE_SPEED,
       adaptiveSpeed: true,
       maxSpeed: MAX_BOOST,
-      // Build ahead of the reading line so the visible section stays complete.
-      trigger: 0.72,
+      // Build every element visible in the viewport, all the way to its bottom edge.
+      trigger: 1,
       hud: true,
       hudPosition: 'bottom-left',
       respectReducedMotion: true,
