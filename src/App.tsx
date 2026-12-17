@@ -262,7 +262,7 @@ function App() {
       >
         <div className="contents-sheet-inner">
           <div className="anno anno-weak">
-            {c.contentsLabel} · 5 plates · {c.name} specimen 1.000
+            {c.contentsLabel} · 01 — 05
           </div>
           <nav className="contents-list" aria-label={c.contentsLabel}>
             <a
