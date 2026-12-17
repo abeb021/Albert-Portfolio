@@ -1,11 +1,3 @@
-@import './styles/base.css';
-@import './styles/layout.css';
-@import './styles/header.css';
-@import './styles/about.css';
-@import './styles/stack.css';
-@import './styles/projects.css';
-@import './styles/education.css';
-@import './styles/contact.css';
-@import './styles/chill.css';
+@import './styles/specimen.css';
 @import './styles/cursor.css';
-@import './styles/footer.css';
+@import './styles/chill.css';

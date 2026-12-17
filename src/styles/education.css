@@ -1,46 +1,43 @@
-.education-card {
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  padding: 24px 28px;
-  background: rgba(0, 0, 0, 0.25);
-  display: flex;
-  gap: 28px;
-  align-items: flex-start;
+.education-details {
+  max-width: 660px;
 }
 
-.university-logo { flex-shrink: 0; }
+.education-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
 
-.university-logo-img {
-  display: block;
-  width: 64px;
-  height: 64px;
+.education-logo {
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 22%, transparent));
+  display: block;
+  flex-shrink: 0;
+  opacity: 0.95;
 }
 
 .education-details h3 {
-  font-size: 1.3rem;
-  margin-bottom: 6px;
+  font-family: var(--body-font);
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: #d6d6cf;
   letter-spacing: -0.01em;
+  margin-bottom: 2px;
 }
 
 .education-program {
   font-family: var(--body-font);
-  font-size: 0.62rem;
-  color: var(--accent);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.86rem;
+  color: #a5a59d;
+  letter-spacing: 0.02em;
   font-weight: 400;
-  margin-bottom: 12px;
-  opacity: 0.85;
 }
 
 .education-details p:last-child {
-  font-size: 0.82rem;
-  color: var(--muted);
-  line-height: 1.75;
-}
-
-@media (max-width: 768px) {
-  .education-card { flex-direction: column; gap: 18px; }
+  font-size: 0.96rem;
+  color: #b2b2aa;
+  line-height: 1.9;
+  font-weight: 400;
 }

@@ -14,9 +14,21 @@ export type SiteContent = {
     education: string;
     contact: string;
   };
-  tagline: string;
-  heroRole: string;
-  promptTitle: string;
+  heroRoles: string[];
+  heroLede: string;
+  aboutHeadline: string;
+  aboutLabels: {
+    role: string;
+    focus: string;
+    system: string;
+    education: string;
+    status: string;
+  };
+  statusOpen: string;
+  stackLede: string;
+  connectTitle: string;
+  coverLabel: string;
+  contentsLabel: string;
   about: string[];
   categoryLabels: Record<string, string>;
   categoryDescriptions: Record<string, string>;
@@ -56,17 +68,31 @@ export const siteContent: Record<Locale, SiteContent> = {
       education: 'Education',
       contact: 'Connect',
     },
-    tagline: 'Backend Dev / Linux Enthusiast',
-    heroRole: 'backend developer',
-    promptTitle: 'zsh • backend',
+    heroRoles: ['Backend', 'DevOps', 'Linux nerd'],
+    heroLede:
+      'I build microservices and event-driven backends with Go, Kafka and PostgreSQL — and I like understanding how things work under the hood, from networks to the OS.',
+    aboutHeadline: 'Backend developer.',
+    aboutLabels: {
+      role: 'Role',
+      focus: 'Focus',
+      system: 'System',
+      education: 'Education',
+      status: 'Status',
+    },
+    statusOpen: 'Open to opportunities',
+    stackLede:
+      'Tools I reach for when building and running backend systems — from language primitives to observability.',
+    connectTitle: "Let's connect.",
+    coverLabel: 'Cover',
+    contentsLabel: 'Contents',
     about: [
       "I'm Albert, a Go backend developer who builds microservices and works with Kafka, PostgreSQL, and Docker. I care about how things work under the hood — not just using tools, but understanding them. I run NixOS as my main system and enjoy exploring how operating systems and networks function.",
     ],
     categoryLabels: {
-      languages: 'Languages',
-      backend: 'Backend',
-      databases: 'Databases',
-      devopsAndTools: 'Devops And Tools',
+      languages: 'languages',
+      backend: 'backend',
+      databases: 'databases',
+      devopsAndTools: 'devops',
     },
     categoryDescriptions: {
       languages: 'Primary and supporting languages for backend development.',
@@ -126,17 +152,31 @@ export const siteContent: Record<Locale, SiteContent> = {
       education: 'Образование',
       contact: 'Контакты',
     },
-    tagline: 'Бэкенд-разработчик / любитель Linux',
-    heroRole: 'бэкенд-разработчик',
-    promptTitle: 'zsh • бэкенд',
+    heroRoles: ['Backend', 'DevOps', 'Linux nerd'],
+    heroLede:
+      'Строю микросервисы и event-driven бэкенды на Go, Kafka и PostgreSQL — и люблю понимать, как всё устроено под капотом: от сетей до ОС.',
+    aboutHeadline: 'Backend-разработчик.',
+    aboutLabels: {
+      role: 'Роль',
+      focus: 'Фокус',
+      system: 'Система',
+      education: 'Образование',
+      status: 'Статус',
+    },
+    statusOpen: 'Открыт к предложениям',
+    stackLede:
+      'Инструменты, к которым я тянусь при разработке и эксплуатации бэкенда — от языков до наблюдаемости.',
+    connectTitle: 'Связаться.',
+    coverLabel: 'Обложка',
+    contentsLabel: 'Содержание',
     about: [
       'Я Альберт, Go-бэкенд-разработчик: строю микросервисы и работаю с Kafka, PostgreSQL и Docker. Мне важно понимать, как всё устроено под капотом — не просто пользоваться инструментами, а разбираться в них. Основная система — NixOS; люблю копаться в том, как работают операционные системы и сети.',
     ],
     categoryLabels: {
-      languages: 'Языки',
-      backend: 'Бэкенд',
-      databases: 'Базы данных',
-      devopsAndTools: 'DevOps и инструменты',
+      languages: 'языки',
+      backend: 'бэкенд',
+      databases: 'базы данных',
+      devopsAndTools: 'devops',
     },
     categoryDescriptions: {
       languages: 'Основные и вспомогательные языки для бэкенд-разработки.',

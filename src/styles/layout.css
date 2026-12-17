@@ -4,7 +4,7 @@
   width: 100%; height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.28;
 }
 
 @media (max-width: 768px) {
@@ -16,9 +16,9 @@
   position: fixed;
   top: 0;
   width: 100%;
-  background: rgba(0, 0, 0, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(8, 8, 8, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   z-index: 100;
   border-bottom: 1px solid var(--border);
 }
@@ -27,35 +27,39 @@
   list-style: none;
   display: flex;
   align-items: center;
-  margin: 0;
-  padding: 0 60px;
   width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 56px;
 }
 
 .nav-list li a {
   display: block;
-  padding: 14px 18px;
-  color: var(--muted);
+  padding: 28px 14px;
+  color: var(--faint);
   font-family: var(--body-font);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   font-weight: 400;
   text-decoration: none;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
   transition: color var(--transition);
 }
 
 .nav-list li a:hover { color: var(--text); }
 
-/* accent swatches — pushes Connect to far right */
+.nav-list li.nav-link:first-child a {
+  padding-left: 0;
+}
+
+/* accent swatches */
 .nav-list li.nav-swatches {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-left: 1px solid var(--border);
-  border-right: 1px solid var(--border);
 }
 
 .accent-swatch {
@@ -64,30 +68,35 @@
   cursor: pointer;
   padding: 0;
   background: none;
+  border-radius: 50%;
   transition: transform 0.15s;
   flex-shrink: 0;
 }
 .accent-swatch:hover { transform: scale(1.35); }
 
-.nav-lang {
+.accent-swatch.active {
+  box-shadow: 0 0 0 1px var(--bg), 0 0 0 2px rgba(255, 255, 255, 0.55);
+  transform: scale(1.1);
+}
+
+.nav-list li.nav-lang {
   display: flex;
   align-items: center;
   border-left: 1px solid var(--border);
-  border-right: 1px solid var(--border);
   padding: 0 14px;
 }
 
 .lang-btn {
   background: none;
   border: 1px solid var(--border);
-  color: var(--muted);
+  color: var(--faint);
   font-family: var(--body-font);
-  font-size: 0.56rem;
+  font-size: 0.64rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   padding: 5px 8px;
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition), background var(--transition);
+  transition: color var(--transition), border-color var(--transition);
 }
 
 .lang-btn:hover {
@@ -95,101 +104,93 @@
   border-color: var(--border-h);
 }
 
-.lang-btn.active {
+.nav-list li.nav-connect a {
   color: var(--accent);
-  border-color: var(--ac-border);
-  background: var(--ac-fill);
+  padding: 28px 0 28px 14px;
 }
-.accent-swatch.active {
-  outline: 1px solid rgba(255, 255, 255, 0.55);
-  outline-offset: 2px;
-  transform: scale(1.1);
-}
-
-/* Connect button — last li */
-.nav-list li:last-child a {
-  color: var(--accent);
-  border: 1px solid var(--ac-border);
-  padding: 7px 14px;
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
-}
-.nav-list li:last-child a:hover {
-  background: var(--ac-fill);
-  border-color: var(--ac-hover);
-  color: var(--accent);
-}
+.nav-list li.nav-connect a:hover { color: var(--accent); }
 
 /* ── CONTAINER ── */
 .app-container {
-  max-width: 1200px;
-  margin: 0;
-  padding: 0 60px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 56px;
   position: relative;
   z-index: 1;
 }
 
-/* ── SECTIONS ── */
-main { counter-reset: section; }
-
-section {
-  padding: 44px 0;
+/* ── CONTENT SECTIONS (Quiet × Terminal) ── */
+.content-section {
+  padding: 58px 0;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 40px;
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-section.visible {
+.content-section.visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-section h2 {
-  font-family: var(--display-font);
-  font-size: 1.6rem;
-  font-weight: 800;
-  margin-bottom: 32px;
-  letter-spacing: -0.01em;
+.section-label {
   display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-section h2::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-
-section h2::before {
-  counter-increment: section;
-  content: "0" counter(section) " ";
-  color: var(--accent);
+  align-items: baseline;
   font-family: var(--body-font);
-  font-size: 0.6em;
+  font-size: 0.68rem;
   font-weight: 400;
-  letter-spacing: 0.16em;
-  flex-shrink: 0;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-top: 5px;
 }
 
-
-/* glass-panel stripped — kept as no-op for compat */
-.glass-panel {}
+.section-num {
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  margin-right: 10px;
+}
 
 @media (max-width: 900px) {
-  .app-container { padding: 0 32px; }
   .nav-list { padding: 0 32px; }
+  .app-container { padding: 0 32px; }
+}
+
+@media (max-width: 800px) {
+  .content-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 46px 0;
+  }
+  .section-label { padding-top: 0; }
 }
 
 @media (max-width: 768px) {
-  .app-container { padding: 0 20px; }
-  .nav-list { padding: 0 20px; }
-  section { padding: 32px 0; }
-  section h2 { font-size: 1.3rem; }
+  .nav-list { padding: 0 22px; }
+  .app-container { padding: 0 22px; }
+  .nav-list li a { padding: 24px 10px; }
+  .nav-list li.nav-connect a { padding: 24px 0 24px 10px; }
 }
 
-@media (max-width: 600px) {
-  .nav-list li:not(.nav-swatches):not(.nav-lang):not(:last-child) { display: none; }
-  .nav-list li.nav-swatches { border-left: none; }
-  .accent-swatch { width: 20px; height: 20px; }
+@media (max-width: 640px) {
+  .navbar { overflow: hidden; }
+  .nav-list {
+    padding: 0 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-list::-webkit-scrollbar { display: none; }
+  .nav-list li { flex-shrink: 0; }
+  .nav-list .nav-link { display: block; }
+  .nav-list .nav-link a { padding: 24px 9px; font-size: 0.64rem; letter-spacing: 0.06em; }
+  .nav-list li.nav-link:first-child a { padding-left: 0; }
+  .nav-list li.nav-swatches { margin-left: 0; gap: 5px; padding: 0 9px; border-left: 1px solid var(--border); }
+  .accent-swatch { width: 11px; height: 11px; }
+  .nav-list li.nav-lang { padding: 0 8px; }
+  .nav-list li.nav-connect a { padding: 24px 0 24px 8px; }
+  .section-label { font-size: 0.64rem; }
 }

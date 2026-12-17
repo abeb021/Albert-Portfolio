@@ -1,12 +1,11 @@
 .footer {
   border-top: 1px solid var(--border);
-  padding: 28px 0;
-  text-align: center;
-  color: var(--muted);
+  padding: 46px 0 62px;
+  color: #52524c;
   opacity: 0;
   transition: opacity 0.35s ease;
   transition-delay: 0.5s;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }

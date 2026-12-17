@@ -1,19 +1,24 @@
-/* ── CHILL ROOM ──
-   Minimal terminal window at the bottom of the page, in Claude Code colours:
-   warm near-black, terracotta accents, square corners. The agents never build
-   it — it just sits there with empty seats where they cool off once the last
-   section is done. It also carries the rebuild / delete actions. */
+/* ── AGENTS ROOM ──
+   Minimal terminal window fixed to the bottom-right corner. Matches the
+   Quiet × Terminal palette and follows the selected accent colour; the
+   agents land on its seats once the page is built. Carries the rebuild /
+   delete commands and the TTY / donut easter eggs. */
 
 /* the whole easter-egg corner is out of the page flow */
 .chill-stack {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: 20px;
+  bottom: 20px;
   z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
+  transition: transform 0.28s ease;
+}
+
+.chill-stack:not(.is-open) {
+  transform: translateX(calc(100% + 44px));
 }
 
 .chill-section {
@@ -21,12 +26,72 @@
   padding: 0;
 }
 
+.chill-term {
+  width: min(320px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0;
+  background: #0b0b0b;
+  text-align: left;
+  animation: chill-nudge-x 18s ease-in-out infinite;
+  animation-delay: 1.6s;
+}
+
+@keyframes chill-nudge-x {
+  0%, 86%, 100% { transform: translateX(0); }
+  89% { transform: translateX(-6px); }
+  92% { transform: translateX(0); }
+  95% { transform: translateX(-3px); }
+  98% { transform: translateX(0); }
+}
+
+@keyframes chill-nudge-tab-y {
+  0%, 86%, 100% { transform: translateY(-50%) translateX(0); }
+  89% { transform: translateY(-50%) translateX(-6px); }
+  92% { transform: translateY(-50%) translateX(0); }
+  95% { transform: translateY(-50%) translateX(-3px); }
+  98%, 100% { transform: translateY(-50%) translateX(0); }
+}
+
+/* ── title bar ── */
+.chill-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.chill-term-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.chill-term-title {
+  font-family: var(--body-font);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d6d6cf;
+}
+
+.chill-term-sub {
+  margin-left: auto;
+  font-family: var(--body-font);
+  font-size: 0.62rem;
+  color: #6f6f69;
+  letter-spacing: 0.04em;
+}
+
 .chill-close {
-  margin-left: 8px;
-  padding: 0 4px;
+  margin-left: 2px;
+  padding: 0 3px;
   border: 0;
   background: transparent;
-  color: #8f8a80;
+  color: #6f6f69;
   font-family: var(--body-font);
   font-size: 0.85rem;
   line-height: 1;
@@ -35,111 +100,78 @@
 }
 
 .chill-close:hover {
-  color: #d97757;
+  color: var(--accent);
 }
 
-/* closed on desktop: the window slides off to the right */
-.chill-stack {
-  transition: transform 0.3s ease;
-}
-
-.chill-stack:not(.is-open) {
-  transform: translateX(calc(100% + 40px));
-}
-
-.chill-term {
-  width: min(340px, calc(100vw - 36px));
-  overflow: hidden;
-  border: 1px solid #35332d;
-  border-radius: 0;
-  background: #1b1a17;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-  text-align: left;
-}
-
-/* ── title bar ── */
-.chill-term-bar {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 5px 9px;
-  border-bottom: 1px solid #35332d;
-  background: #23221e;
-}
-
-.chill-term-title {
-  font-family: var(--body-font);
-  font-size: 0.52rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #d97757;
-}
-
-.chill-term-sub {
-  margin-left: auto;
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 0.56rem;
-  color: #8f8a80;
-}
-
-/* ── body: two command lines ── */
+/* ── body: two command lines + seats ── */
 .chill-term-body {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 6px 9px 8px;
+  padding: 10px 10px 11px;
 }
 
 .chill-cmd-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .chill-prompt {
   font-family: var(--body-font);
-  font-size: 0.72rem;
-  color: #d97757;
+  font-size: 0.8rem;
+  color: var(--accent);
   flex-shrink: 0;
 }
 
 .chill-cmd {
   flex: 1;
-  padding: 3px 5px;
+  padding: 5px 8px;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #f2eee6;
+  color: #c2c2ba;
   font-family: var(--body-font);
-  font-size: 0.66rem;
+  font-size: 0.76rem;
   text-align: left;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .chill-cmd:hover {
-  background: rgba(217, 119, 87, 0.12);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
 }
 
 .chill-cmd:active {
-  background: rgba(217, 119, 87, 0.18);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 /* ── empty seats (agents land here) ── */
 .chill-seats {
   display: flex;
-  gap: 12px;
-  margin: 4px 0 0;
-  padding: 0 0 0 1px;
+  align-items: center;
+  gap: 11px;
+  margin: 8px 0 0;
+  padding: 9px 0 0 1px;
+  border-top: 1px dotted rgba(255, 255, 255, 0.09);
   list-style: none;
+}
+
+.chill-seats::before {
+  content: 'seats';
+  font-family: var(--body-font);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5e5e58;
+  margin-right: 2px;
 }
 
 .chill-seat {
   width: 15px;
   height: 15px;
-  border: 1px dashed rgba(217, 119, 87, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--accent) 38%, transparent);
   border-radius: 50%;
   background: transparent;
 }
@@ -218,31 +250,43 @@
 /* ── the "agents" button sits right where the room lives ── */
 .chill-tab {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: 20px;
+  bottom: 20px;
   z-index: 61;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 14px;
-  border: 1px solid #35332d;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0;
-  background: #23221e;
-  color: #d97757;
+  background: #0b0b0b;
+  color: #d6d6cf;
   font-family: var(--body-font);
-  font-size: 0.56rem;
+  font-size: 0.62rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  animation: chill-nudge-x 16s ease-in-out infinite;
+  animation-delay: 1.2s;
+}
+
+.chill-tab::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 
 .chill-tab:hover {
-  background: #2c2a24;
-  color: #f2eee6;
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, #0b0b0b);
+  color: var(--accent);
 }
 
-/* ── phones: the tab docks to the right edge and the room rises from below ── */
+/* ── phones: the tab docks to the right edge and the room slides in ── */
 @media (max-width: 768px) {
   .chill-tab {
     top: 50%;
@@ -252,13 +296,16 @@
     border-right: 0;
     border-radius: 0;
     transform: translateY(-50%);
+    animation: chill-nudge-tab-y 12s ease-in-out infinite;
+    animation-delay: 1.2s;
   }
+
+  .chill-tab::before { display: none; }
 
   .chill-tab-label {
     writing-mode: vertical-rl;
   }
 
-  /* the room slides in from the right edge, centred on the agents button */
   .chill-stack {
     top: 50%;
     right: 0;
@@ -267,7 +314,7 @@
   }
 
   .chill-stack:not(.is-open) {
-    transform: translate(calc(100% + 40px), -50%);
+    transform: translate(calc(100% + 44px), -50%);
   }
 
   .chill-stack.is-open {
@@ -275,6 +322,67 @@
   }
 
   .chill-term {
-    width: min(340px, calc(100vw - 24px));
+    width: min(320px, calc(100vw - 24px));
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chill-term,
+  .chill-tab {
+    animation: none;
+  }
+}
+
+/* building status HUD moved from the viewport into the agents room */
+.chill-hud-slot {
+  margin-top: 8px;
+}
+
+.chill-hud-slot .cs-hud {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8f8f8f;
+}
+
+.chill-hud-slot .cs-hud i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+}
+
+.chill-hud-slot .cs-hud .cs-st {
+  max-width: 24ch;
+  color: #8f8f8f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+
+.chill-hud-slot .cs-hud .cs-pct {
+  margin-left: auto;
+  min-width: 0;
+  color: #fafafa;
+  font-weight: 500;
+  font-size: 10px;
+  white-space: nowrap;
 }

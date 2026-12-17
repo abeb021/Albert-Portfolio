@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c0c0c">
+<title>Albert — Type Specimen / OpenCode Font style</title>
+<style>
+@font-face{font-family:'OpenMono';src:url('/.agents/opencode-fonts/openmono-regular-latin.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'OpenMono';src:url('/.agents/opencode-fonts/openmono-bold-latin.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'InterMock';src:url('/.agents/opencode-fonts/inter-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+
+/* ── dark-only OpenCode tokens ── */
+:root{
+  color-scheme:dark;
+  --bg:#0c0c0c; --ink:#fafafa; --weak:#aeaeae; --faint:#6a6a6a;
+  --theme-bg:#0c0c0c; --theme-ink:#fafafa; --theme-weak:#aeaeae; --theme-faint:#6a6a6a;
+  --border:#2e2e2e; --border-strong:#4b4b4b; --link:#4f8bff; --on-link:#0c0c0c;
+  --bg-weak:#1a1a1a; --bg-strong:#fafafa; --text-inverted:#0c0c0c; --mark-inner:#4b4b4b;
+  --font-mono:'OpenMono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --font-sans:'InterMock','Inter',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --pad:clamp(1rem,2.4vw,2.5rem);
+  --anno:11px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --topbar-h:56px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + 14px)}
+body{font-family:var(--font-sans);font-size:15px;line-height:1.6;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-top:var(--topbar-h);padding-bottom:44px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+ul{list-style:none}
+h1,h2,h3{font-family:var(--font-mono);font-weight:400}
+::selection{background:color-mix(in srgb,var(--link) 25%,transparent)}
+:focus-visible{outline:1px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ── annotations / shared atoms ── */
+.anno{font-family:var(--font-mono);font-size:var(--anno);line-height:1.35;letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.anno-weak{color:var(--faint)}
+.hair{height:1px;background:var(--hair);border:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;font-family:var(--font-sans);font-size:13px;font-weight:500;line-height:1.2;border:1px solid transparent;border-radius:0;transition:background .15s,color .15s,border-color .15s,outline-color .15s;white-space:nowrap}
+.btn:hover{outline:1px solid var(--link)}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn-ink:hover{opacity:.9}
+.btn-ghost{border-color:var(--hair-strong);color:var(--ink)}
+.btn-ghost:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.text-link{font-family:var(--font-mono);font-size:13px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;text-decoration-color:var(--hair-strong);transition:color .15s,text-decoration-color .15s}
+.text-link:hover{color:var(--accent);text-decoration-color:var(--accent)}
+
+/* ── plates: /font specimen system ── */
+.plate{
+  position:relative;
+  padding:var(--pad);
+  background:var(--p-bg);
+  color:var(--p-ink);
+  --ink:var(--p-ink);
+  --weak:var(--p-weak);
+  --faint:var(--p-faint);
+  --accent:var(--p-accent);
+  --hair:color-mix(in srgb,var(--p-ink) 16%,transparent);
+  --hair-strong:color-mix(in srgb,var(--p-ink) 32%,transparent);
+  --shade:color-mix(in srgb,var(--p-ink) 22%,transparent);
+  --shade-soft:color-mix(in srgb,var(--p-ink) 8%,transparent);
+}
+.plate[data-tone="base"]{--p-bg:#0c0c0c;--p-ink:#fafafa;--p-weak:#aeaeae;--p-faint:#6a6a6a;--p-accent:var(--link)}
+.plate[data-tone="ink"]{--p-bg:#161616;--p-ink:#fafafa;--p-weak:#aeaeae;--p-faint:#8a8a8a;--p-accent:var(--link)}
+.plate[data-tone="blue"]{--p-bg:var(--link);--p-ink:#0c0c0c;--p-weak:rgba(12,12,12,.72);--p-faint:rgba(12,12,12,.5);--p-accent:#0c0c0c;transition:background-color .2s}
+.plate[data-tone="night"]{--p-bg:#0c0c0c;--p-ink:#fafafa;--p-weak:#8f8f8f;--p-faint:#6a6a6a;--p-accent:var(--link)}
+
+.plate-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px var(--pad);align-items:baseline;padding-bottom:11px;border-bottom:1px solid var(--hair-strong)}
+.plate-id{display:flex;gap:14px;align-items:baseline;font-family:var(--font-mono);font-size:var(--anno);letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.plate-id .num{color:var(--faint)}
+.plate-id .name{color:var(--ink)}
+.plate-meta{display:none}
+.plate-body{padding-top:clamp(2rem,5vw,4.5rem)}
+.display{font-family:var(--font-mono);font-weight:400;font-size:clamp(2.4rem,6vw,5.4rem);line-height:.95;letter-spacing:-.05em}
+.lead{font-family:var(--font-sans);font-size:clamp(1rem,1.5vw,1.18rem);line-height:1.45;color:var(--weak);font-weight:400}
+.lead strong{color:var(--ink);font-weight:500}
+
+/* tables / metadata rows */
+.meta-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.meta-table th{text-align:left;font-size:10px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);padding:0 14px 8px 0;border-bottom:1px solid var(--hair)}
+.meta-table td{padding:10px 14px 10px 0;border-bottom:1px solid var(--hair);color:var(--weak);vertical-align:top}
+.meta-table td:first-child{color:var(--faint);font-size:10px;letter-spacing:.07em;text-transform:uppercase;width:34%;padding-top:13px}
+.meta-table td strong{color:var(--ink);font-weight:400}
+.meta-table td a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em;text-decoration-color:var(--hair-strong);transition:color .15s,text-decoration-color .15s}
+.meta-table td a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.meta-table tr:last-child td{border-bottom:0}
+
+/* ── top bar + contents button (like opencode.ai sheet) ── */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);display:flex;align-items:center;gap:24px;padding:0 var(--pad);background:rgba(12,12,12,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.16);z-index:100}
+.top-logo{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:13px;color:var(--ink);flex-shrink:0}
+.top-logo svg{width:16px;height:20px;display:block}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.top-right > a{color:var(--weak);transition:color .15s;white-space:nowrap}
+.top-right > a:hover{color:var(--ink)}
+.color-picker{display:flex;align-items:center;gap:5px;height:22px;padding:0 12px;border-left:1px solid var(--hair);border-right:1px solid var(--hair)}
+.color-swatch{width:11px;height:11px;border-radius:0;flex-shrink:0;transition:transform .15s,box-shadow .15s}
+.color-swatch:hover{transform:scale(1.25)}
+.color-swatch.active{box-shadow:0 0 0 1px #0c0c0c,0 0 0 2px var(--ink)}
+.contents-btn{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 12px;border:1px solid var(--hair-strong);color:var(--weak);font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;transition:color .15s,border-color .15s,background .15s;white-space:nowrap}
+.contents-btn:hover,.contents-btn[aria-expanded="true"]{color:var(--ink);border-color:var(--ink);background:rgba(255,255,255,.05)}
+.contents-btn-icon{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:12px;flex-shrink:0}
+.contents-btn-icon i{display:block;height:1.5px;background:currentColor;transition:transform .2s var(--ease-out)}
+.contents-btn[aria-expanded="true"] .contents-btn-icon i:first-child{transform:translateY(2.75px) rotate(45deg)}
+.contents-btn[aria-expanded="true"] .contents-btn-icon i:last-child{transform:translateY(-2.75px) rotate(-45deg)}
+.contents-sheet{display:none;position:fixed;top:var(--topbar-h);left:0;right:0;bottom:0;z-index:99;background:#0c0c0c;border-top:1px solid rgba(255,255,255,.08);overflow-y:auto;animation:sheet-in .18s var(--ease-out)}
+.contents-sheet.open{display:block}
+@keyframes sheet-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.contents-sheet-inner{max-width:860px;margin:0 auto;padding:clamp(1.2rem,4vw,2.5rem) var(--pad) 40px}
+.contents-list{display:flex;flex-direction:column;margin-top:14px}
+.contents-list a{display:flex;align-items:baseline;gap:14px;min-height:56px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);font-family:var(--font-mono);font-size:clamp(18px,3vw,26px);line-height:1.15;color:var(--weak);transition:color .15s,padding-left .2s var(--ease-out)}
+.contents-list a .n{font-size:12px;color:var(--faint);letter-spacing:.04em;min-width:4.5ch;font-variant-numeric:tabular-nums;transition:color .15s}
+.contents-list a .d{margin-left:auto;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.contents-list a:hover,.contents-list a.is-active{color:var(--ink);padding-left:8px}
+.contents-list a:hover .n,.contents-list a.is-active .n{color:var(--link)}
+body.sheet-open{overflow:hidden}
+@media (max-width:860px){
+  .topbar{gap:12px;padding:0 12px}
+  .top-right{gap:10px}
+  .top-right > a{display:none}
+  .color-picker{padding:0 8px;gap:4px}
+  .color-swatch{width:10px;height:10px}
+  .contents-btn{padding:0 10px;height:36px}
+  .contents-sheet-inner{padding-left:16px;padding-right:16px}
+  .contents-list a .d{display:none}
+}
+@media (max-width:480px){
+  .top-logo span{display:none}
+}
+
+/* ── HERO (Pl. 00) ── */
+.hero-plate{min-height:calc(100svh - var(--topbar-h));display:flex;flex-direction:column;padding-bottom:var(--pad)}
+.hero-canvas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(2rem,8vh,5.5rem) 0 clamp(2rem,5vh,3.5rem);position:relative}
+.command-prompt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-family:var(--font-mono);font-size:13px;line-height:1.9;letter-spacing:.01em;margin-bottom:clamp(1.4rem,4vh,2.6rem)}
+.command-prompt .u{color:var(--accent)}
+.command-prompt .p{color:var(--weak)}
+.command-prompt .c{color:var(--ink)}
+.hero-name{font-family:var(--font-mono);font-weight:400;font-size:clamp(4rem,18vw,15rem);line-height:.82;letter-spacing:-.065em;color:var(--ink);text-shadow:.045em .045em 0 color-mix(in srgb,var(--ink) 12%,transparent);text-box:trim-both cap alphabetic;white-space:nowrap}
+.hero-role-line{display:block;text-align:center;min-height:1.2em;margin-top:clamp(.8rem,2vh,1.4rem);font-family:var(--font-mono);font-size:clamp(1.25rem,3vw,2.4rem);line-height:1.1;letter-spacing:-.03em;color:var(--accent);white-space:nowrap}
+.hero-caret{display:inline-block;width:.48em;height:.8em;background:var(--accent);vertical-align:-.07em;margin-left:.06em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+.hero-lede{max-width:35rem;margin-top:clamp(1.4rem,3vh,2rem);font-size:clamp(.95rem,1.35vw,1.12rem);line-height:1.45;color:var(--weak)}
+.hero-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px;margin-top:22px}
+.hero-command{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 4px 0 12px;border:1px solid var(--hair-strong);font-family:var(--font-mono);font-size:12px;color:var(--weak)}
+.hero-command code{color:var(--ink);white-space:nowrap}
+.hero-command button{padding:0 8px;height:100%;font-family:var(--font-mono);font-size:11px;color:var(--weak);transition:color .15s}
+.hero-command button:hover{color:var(--ink)}
+
+
+
+/* ── PLATE 01 About ── */
+.split-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:start}
+.about-side{display:flex;flex-direction:column;gap:18px}
+.about-side .display{max-width:6em}
+.about-main{display:flex;flex-direction:column;gap:clamp(1.5rem,3vw,2.4rem);padding-top:4px}
+.about-main .lead{max-width:34em}
+.dim-line{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);font-variant-numeric:tabular-nums}
+.dim-line::before,.dim-line::after{content:"";flex:1;height:1px;background:var(--hair)}
+
+/* ── PLATE 02 Stack ── */
+.stack-body{display:flex;flex-direction:column;gap:clamp(1.6rem,3.5vw,2.8rem)}
+.stack-intro{display:block}
+.spec-table{display:flex;flex-direction:column;border-top:1px solid var(--hair-strong)}
+.spec-row{display:grid;grid-template-columns:42px 172px minmax(0,1fr) 110px;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--hair);position:relative;transition:background .15s}
+.spec-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;transition:opacity .15s}
+.spec-row:hover{background:var(--shade-soft)}
+.spec-row:hover::before{opacity:1}
+.spec-idx{color:var(--faint);font-family:var(--font-mono);font-size:11px;font-variant-numeric:tabular-nums}
+.spec-key{font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--weak)}
+.spec-val{font-family:var(--font-mono);font-size:14px;color:var(--ink);line-height:1.5}
+.spec-meter{height:8px;border:1px solid var(--hair-strong);position:relative}
+.spec-meter i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:background .15s}
+.spec-row:hover .spec-meter i{background:var(--accent)}
+
+/* ── PLATE 03 Projects (passports) ── */
+.passports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--hair-strong);border:1px solid var(--hair-strong)}
+.passport{background:var(--p-bg);padding:clamp(14px,1.8vw,20px);display:flex;flex-direction:column;gap:13px;position:relative;transition:box-shadow .15s;min-width:0}
+.passport:hover{box-shadow:inset 0 0 0 1px var(--accent);z-index:1}
+.passport-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--hair)}
+.passport-no{font-family:var(--font-mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-variant-numeric:tabular-nums}
+.passport-star{font-family:var(--font-mono);font-size:11px;color:var(--weak);display:inline-flex;gap:5px;align-items:center;transition:color .15s}
+.passport-star span{color:var(--accent)}
+.passport-star:hover{color:var(--ink)}
+.passport-title-row{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.passport-photo{width:100%;aspect-ratio:5/3;height:auto;border:1px solid var(--hair-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--p-bg);overflow:hidden}
+.passport-photo img{width:100%;height:100%;object-fit:cover;display:block;filter:none;opacity:1;transition:transform .3s var(--ease-out)}
+.passport:hover .passport-photo img{transform:scale(1.03)}
+.passport h3{font-family:var(--font-mono);font-size:clamp(1.15rem,1.8vw,1.45rem);line-height:1.08;letter-spacing:-.03em;font-weight:400;color:var(--ink)}
+.passport-desc{font-size:13.5px;line-height:1.58;color:var(--weak);overflow-wrap:anywhere}
+.passport-meta{display:flex;flex-direction:column;font-family:var(--font-mono);font-size:11px;line-height:1.5;margin-top:auto}
+.passport-meta div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--hair)}
+.passport-meta div:first-child{border-top:1px solid var(--hair)}
+.passport-meta .k{color:var(--faint);text-transform:uppercase;font-size:9.5px;letter-spacing:.05em}
+.passport-meta .v{color:var(--ink);text-align:right}
+.passport-tags{display:flex;flex-wrap:wrap;align-items:baseline;font-family:var(--font-mono);font-size:10.5px;line-height:1.7;letter-spacing:.02em;color:var(--faint);min-width:0}
+.passport-tags span{white-space:nowrap}
+.passport-tags span + span::before{content:"·";margin:0 6px;opacity:.55}
+.passport-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:2px}
+.passport-foot .text-link{font-size:11px}
+
+/* ── PLATE 04 Education ── */
+.edu-grid{display:grid;grid-template-columns:1fr;gap:clamp(1.5rem,5vw,4.5rem);align-items:start}
+.edu-main{display:flex;flex-direction:column;gap:clamp(1.2rem,2.5vw,2rem)}
+.edu-head{display:flex;align-items:center;gap:16px}
+.edu-logo{width:64px;height:64px;border:1px solid var(--hair-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--p-bg)}
+.edu-logo img{width:42px;height:42px;object-fit:contain;display:block}
+.edu-head h2{font-family:var(--font-mono);font-size:clamp(1.6rem,3.4vw,2.7rem);line-height:1.05;letter-spacing:-.04em;font-weight:400;color:var(--ink)}
+.edu-program{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-top:6px}
+.edu-side{display:flex;flex-direction:column;gap:16px}
+.edu-desc{font-size:15px;line-height:1.62;color:var(--weak);max-width:34em}
+
+/* ── PLATE 05 Connect ── */
+.connect-body{display:flex;flex-direction:column;gap:clamp(1.5rem,4vw,2.8rem)}
+.connect-title{font-size:clamp(2.6rem,7vw,6rem)}
+.connect-links{display:flex;flex-direction:column;border-top:1px solid var(--hair-strong);max-width:760px}
+.connect-links a{display:flex;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid var(--hair);font-family:var(--font-mono);font-size:clamp(1rem,2.2vw,1.5rem);line-height:1.15;color:var(--ink);transition:padding-left .2s var(--ease-out),opacity .15s}
+.connect-links a .handle{font-size:12px;color:var(--weak);letter-spacing:.02em}
+.connect-links a .arrow{margin-left:auto;font-size:13px;color:var(--weak);transition:transform .2s var(--ease-out),color .15s}
+.connect-links a:hover{padding-left:10px}
+.connect-links a:hover .arrow{transform:translate(3px,-3px);color:var(--ink)}
+
+/* responsive */
+@media (max-width:980px){
+  .passports{grid-template-columns:minmax(0,1fr)}
+  .split-2,.edu-grid{grid-template-columns:1fr}
+  .about-side .display{max-width:none}
+  .edu-side{order:-1}
+}
+@media (max-width:680px){
+  body{padding-bottom:56px}
+  .plate-id{gap:8px}
+  .plate-head{grid-template-columns:1fr;gap:6px}
+  .plate-meta{text-align:left}
+  .hero-name{text-shadow:.035em .035em 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+  .spec-row{grid-template-columns:28px 1fr;gap:6px 10px;padding:12px 0}
+  .spec-key{grid-column:2}
+  .spec-val{grid-column:2/-1}
+  .spec-meter{grid-column:2/-1;height:6px}
+  .stack-intro{grid-template-columns:1fr;gap:14px}
+  .stack-num{font-size:4rem}
+  .connect-links a{flex-wrap:wrap;row-gap:4px}
+  .hero-command code{max-width:210px;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
+</head>
+<body>
+
+<!-- top bar: logo + Contents button (opencode.ai style sheet) -->
+<header class="topbar">
+  <a class="top-logo" href="#top" aria-label="Albert home">
+    <svg viewBox="0 0 240 300" aria-hidden="true"><path d="M84 0H0V300H84V264H36V36H84V0Z" fill="currentColor"/><path d="M156 0H240V300H156V264H204V36H156V0Z" fill="currentColor"/><path d="M120 90L156 210H130L124 186H96L90 210H64L100 90H120ZM120 132L108 162H132L120 132Z" fill="currentColor" opacity=".55"/></svg>
+    <span>albert</span>
+  </a>
+  <div class="top-right">
+    <div class="color-picker" role="group" aria-label="Accent color">
+      <button type="button" class="color-swatch" style="background:#C5F037" data-color="#C5F037" aria-label="Accent #C5F037"></button>
+      <button type="button" class="color-swatch" style="background:#00E5FF" data-color="#00E5FF" aria-label="Accent #00E5FF"></button>
+      <button type="button" class="color-swatch active" style="background:#4F8BFF" data-color="#4F8BFF" aria-label="Accent #4F8BFF"></button>
+      <button type="button" class="color-swatch" style="background:#FF8C42" data-color="#FF8C42" aria-label="Accent #FF8C42"></button>
+      <button type="button" class="color-swatch" style="background:#FF3B52" data-color="#FF3B52" aria-label="Accent #FF3B52"></button>
+      <button type="button" class="color-swatch" style="background:#B668FF" data-color="#B668FF" aria-label="Accent #B668FF"></button>
+      <button type="button" class="color-swatch" style="background:#FFD100" data-color="#FFD100" aria-label="Accent #FFD100"></button>
+    </div>
+    <a href="https://github.com/abeb021" target="_blank" rel="noopener">GitHub ↗</a>
+    <button type="button" class="contents-btn" id="contents-btn" aria-expanded="false" aria-controls="contents-sheet">
+      <span class="contents-btn-icon" aria-hidden="true"><i></i><i></i></span>
+      <span>Contents</span>
+    </button>
+  </div>
+</header>
+<div class="contents-sheet" id="contents-sheet" aria-hidden="true">
+  <div class="contents-sheet-inner">
+    <div class="anno anno-weak">Contents · 5 plates · Albert specimen 1.000</div>
+    <nav class="contents-list" aria-label="Contents">
+      <a href="#top"><span class="n">[ 00 ]</span><span>Cover</span><span class="d">Type specimen</span></a>
+      <a href="#about"><span class="n">[ 01 ]</span><span>About</span><span class="d">Specimen</span></a>
+      <a href="#stack"><span class="n">[ 02 ]</span><span>Stack</span><span class="d">Construction</span></a>
+      <a href="#projects"><span class="n">[ 03 ]</span><span>Projects</span><span class="d">Passports</span></a>
+      <a href="#education"><span class="n">[ 04 ]</span><span>Education</span><span class="d">Institution</span></a>
+      <a href="#contact"><span class="n">[ 05 ]</span><span>Connect</span><span class="d">Links</span></a>
+      <a href="https://github.com/abeb021" target="_blank" rel="noopener"><span class="n">[ ↗ ]</span><span>GitHub</span><span class="d">@abeb021</span></a>
+    </nav>
+  </div>
+</div>
+
+<!-- Pl. 00 — Cover / Hero -->
+<section class="plate hero-plate" data-tone="base" data-plate="00" id="top">
+  <div class="hero-canvas">
+    <div class="command-prompt" aria-hidden="true">
+      <div><span class="u">abeb@nixos</span> <span class="p">~/portfolio</span></div>
+      <div><span class="u">❯</span> <span class="c">whoami</span></div>
+    </div>
+    <h1 class="hero-name">Albert</h1>
+    <div class="hero-role-line" aria-label="backend roles"><span id="hero-role"></span><span class="hero-caret" aria-hidden="true"></span></div>
+    <p class="hero-lede">I build microservices and event-driven backends with Go, Kafka and PostgreSQL — and I like understanding how things work under the hood, from networks to the OS.</p>
+    <div class="hero-actions">
+      <a class="btn btn-ink" href="#projects">View projects</a>
+      <a class="btn btn-ghost" href="#contact">Connect</a>
+    </div>
+  </div>
+</section>
+
+<!-- Pl. 01 — About -->
+<section class="plate" data-tone="ink" data-plate="01" id="about">
+  <header class="plate-head">
+    <div class="plate-id"><span class="num">Pl. 01/05</span><span class="name">About</span></div>
+    <div class="plate-meta">Profile · 1 document · Specimen</div>
+  </header>
+  <div class="plate-body split-2">
+    <div class="about-side">
+      <h2 class="display">Backend<br>developer.</h2>
+    </div>
+    <div class="about-main">
+      <p class="lead"><strong>I'm Albert</strong>, a Go backend developer who builds microservices and works with Kafka, PostgreSQL, and Docker. I care about how things work under the hood — not just using tools, but understanding them. I run NixOS as my main system and enjoy exploring how operating systems and networks function.</p>
+      <table class="meta-table">
+        <tbody>
+          <tr><td>Role</td><td><strong>Backend developer</strong></td><td>Microservices · Go</td></tr>
+          <tr><td>Focus</td><td>Kafka · PostgreSQL · Docker</td><td>Event-driven systems</td></tr>
+          <tr><td>System</td><td>NixOS · Linux</td><td>Under the hood</td></tr>
+          <tr><td>Education</td><td>Innopolis University</td><td>Computer Science</td></tr>
+          <tr><td>Status</td><td><a href="#contact"><strong>Open to opportunities</strong></a></td><td><a href="https://t.me/abeb021" target="_blank" rel="noopener">Telegram</a> · <a href="https://github.com/abeb021" target="_blank" rel="noopener">GitHub</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Pl. 02 — Stack / Construction -->
+<section class="plate" data-tone="base" data-plate="02" id="stack">
+  <header class="plate-head">
+    <div class="plate-id"><span class="num">Pl. 02/05</span><span class="name">Stack</span></div>
+    <div class="plate-meta">Construction · 4 layers · 15 entries · 0 boxes</div>
+  </header>
+  <div class="plate-body stack-body">
+    <div class="stack-intro">
+      <p class="lead" style="max-width:32em">Tools I reach for when building and running backend systems — from language primitives to observability.</p>
+    </div>
+    <div class="spec-table">
+      <div class="spec-row">
+        <div class="spec-idx">01</div>
+        <div class="spec-key">languages</div>
+        <div class="spec-val">Go · Python · C++ · Java</div>
+        <div class="spec-meter"><i style="width:80%"></i></div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-idx">02</div>
+        <div class="spec-key">backend</div>
+        <div class="spec-val">REST API · gRPC · Kafka</div>
+        <div class="spec-meter"><i style="width:60%"></i></div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-idx">03</div>
+        <div class="spec-key">databases</div>
+        <div class="spec-val">PostgreSQL · Redis · MongoDB</div>
+        <div class="spec-meter"><i style="width:60%"></i></div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-idx">04</div>
+        <div class="spec-key">devops</div>
+        <div class="spec-val">Docker · Kubernetes · Linux · Git · Bash</div>
+        <div class="spec-meter"><i style="width:100%"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pl. 03 — Projects / Passports -->
+<section class="plate" data-tone="ink" data-plate="03" id="projects">
+  <header class="plate-head">
+    <div class="plate-id"><span class="num">Pl. 03/05</span><span class="name">Projects</span></div>
+    <div class="plate-meta">Passports · 3 documents · issued 2026</div>
+  </header>
+  <div class="plate-body">
+    <div class="passports">
+      <article class="passport">
+        <div class="passport-top">
+          <span class="passport-no">Passport No. 001</span>
+          <a class="passport-star" href="https://github.com/inno-agent/inno-agent" target="_blank" rel="noopener" title="Star InnoAgent on GitHub"><span>★</span>3</a>
+        </div>
+        <div class="passport-title-row">
+          <div class="passport-photo"><img src="public/projects/innoagent_logo.svg" alt="InnoAgent logo" loading="lazy"></div>
+          <h3>InnoAgent</h3>
+        </div>
+        <p class="passport-desc">Multi-module AI platform: Go microservices for LLM chat over SSE, OIDC identity, PR review through GitFlame, and issue-driven code generation with Redpanda/Kafka consumers. Backend + DevOps scope: structured logging, OpenTelemetry tracing, Prometheus metrics and a self-hosted observability stack behind TLS Nginx that streams SSE.</p>
+        <div class="passport-meta">
+          <div><span class="k">Born</span><span class="v">2025</span></div>
+          <div><span class="k">Role</span><span class="v">Backend · DevOps</span></div>
+          <div><span class="k">Type</span><span class="v">AI platform</span></div>
+          <div><span class="k">Language</span><span class="v">Go</span></div>
+        </div>
+        <div class="passport-tags"><span>Go</span><span>PostgreSQL</span><span>Redis</span><span>Kafka</span><span>Docker</span><span>Nginx</span><span>Prometheus</span><span>Grafana</span><span>Loki</span><span>OpenTelemetry</span><span>GitHub Actions</span></div>
+        <div class="passport-foot"><a class="text-link" href="https://github.com/inno-agent/inno-agent" target="_blank" rel="noopener">Repository ↗</a><span class="anno anno-weak">001 / 003</span></div>
+      </article>
+
+      <article class="passport">
+        <div class="passport-top">
+          <span class="passport-no">Passport No. 002</span>
+          <a class="passport-star" href="https://github.com/abeb021/Wave-Connect" target="_blank" rel="noopener" title="Star Wave Connect on GitHub"><span>★</span>5</a>
+        </div>
+        <div class="passport-title-row">
+          <div class="passport-photo"><img src="public/projects/wave_connect_logo.svg" alt="Wave Connect logo" loading="lazy"></div>
+          <h3>Wave Connect</h3>
+        </div>
+        <p class="passport-desc">Containerized social backend: API gateway with JWT auth reverse-proxying to Auth, Feed, Profile, and Chat services. Each domain owns its own Postgres DB; profile events propagate through Kafka. Real-time chat via WebSocket. Deployed on Kubernetes with canary, blue-green and shadow release strategies.</p>
+        <div class="passport-meta">
+          <div><span class="k">Born</span><span class="v">2025</span></div>
+          <div><span class="k">Role</span><span class="v">Backend</span></div>
+          <div><span class="k">Type</span><span class="v">Social backend</span></div>
+          <div><span class="k">Language</span><span class="v">Go</span></div>
+        </div>
+        <div class="passport-tags"><span>Go</span><span>PostgreSQL</span><span>Kafka</span><span>Docker</span><span>Kubernetes</span><span>WebSocket</span><span>JWT</span></div>
+        <div class="passport-foot"><a class="text-link" href="https://github.com/abeb021/Wave-Connect" target="_blank" rel="noopener">Repository ↗</a><span class="anno anno-weak">002 / 003</span></div>
+      </article>
+
+      <article class="passport">
+        <div class="passport-top">
+          <span class="passport-no">Passport No. 003</span>
+          <a class="passport-star" href="https://github.com/abeb021/Weather-Alert-Service" target="_blank" rel="noopener" title="Star Weather Alert Service on GitHub"><span>★</span>2</a>
+        </div>
+        <div class="passport-title-row">
+          <div class="passport-photo"><img src="public/projects/weather_alert_logo.svg" alt="Weather Alert Service logo" loading="lazy"></div>
+          <h3>Weather Alert Service</h3>
+        </div>
+        <p class="passport-desc">Microservices weather alert system with NGINX gateway and auth_request validation. Background worker polls conditions every 15 min, publishes alert.triggered to Kafka, and delivers email via SMTP notification service.</p>
+        <div class="passport-meta">
+          <div><span class="k">Born</span><span class="v">2024</span></div>
+          <div><span class="k">Role</span><span class="v">Backend</span></div>
+          <div><span class="k">Type</span><span class="v">Microservices</span></div>
+          <div><span class="k">Language</span><span class="v">Go</span></div>
+        </div>
+        <div class="passport-tags"><span>Go</span><span>PostgreSQL</span><span>Redis</span><span>Kafka</span><span>Docker</span><span>JWT</span></div>
+        <div class="passport-foot"><a class="text-link" href="https://github.com/abeb021/Weather-Alert-Service" target="_blank" rel="noopener">Repository ↗</a><span class="anno anno-weak">003 / 003</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Pl. 04 — Education / Institution -->
+<section class="plate" data-tone="night" data-plate="04" id="education">
+  <header class="plate-head">
+    <div class="plate-id"><span class="num">Pl. 04/05</span><span class="name">Education</span></div>
+    <div class="plate-meta">Institution · Computer Science Program</div>
+  </header>
+  <div class="plate-body edu-grid">
+    <div class="edu-main">
+      <div class="edu-head">
+        <div class="edu-logo"><img src="public/innopolis-logo.png" alt="Innopolis University logo" loading="lazy"></div>
+        <div>
+          <h2>Innopolis University</h2>
+          <div class="edu-program">Computer Science Program</div>
+        </div>
+      </div>
+      <p class="edu-desc">Studying at one of Russia's most innovative technical universities, focusing on cutting-edge technology and computer science.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pl. 05 — Connect -->
+<section class="plate" data-tone="blue" data-plate="05" id="contact">
+  <header class="plate-head">
+    <div class="plate-id"><span class="num">Pl. 05/05</span><span class="name">Connect</span></div>
+  </header>
+  <div class="plate-body connect-body">
+    <h2 class="display connect-title">Let's connect.</h2>
+    <div class="connect-links">
+      <a href="https://t.me/abeb021" target="_blank" rel="noopener"><span>Telegram</span><span class="handle">@abeb021</span><span class="arrow">↗</span></a>
+      <a href="https://github.com/abeb021" target="_blank" rel="noopener"><span>GitHub</span><span class="handle">@abeb021</span><span class="arrow">↗</span></a>
+      <a href="https://leetcode.com/abeb021" target="_blank" rel="noopener"><span>LeetCode</span><span class="handle">@abeb021</span><span class="arrow">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  // ── accent color selection (same palette as live) ──
+  var swatches = document.querySelectorAll('.color-swatch');
+  swatches.forEach(function(sw) {
+    sw.addEventListener('click', function() {
+      swatches.forEach(function(s) { s.classList.remove('active'); });
+      sw.classList.add('active');
+      document.documentElement.style.setProperty('--link', sw.dataset.color);
+    });
+  });
+
+  // ── contents button + opencode-style sheet + active section ──
+  var contentsBtn = document.getElementById('contents-btn');
+  var sheet = document.getElementById('contents-sheet');
+  var sheetLinks = sheet.querySelectorAll('.contents-list a');
+  function setSheet(open) {
+    sheet.classList.toggle('open', open);
+    sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+    contentsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('sheet-open', open);
+  }
+  contentsBtn.addEventListener('click', function() {
+    setSheet(!sheet.classList.contains('open'));
+  });
+  sheetLinks.forEach(function(a) {
+    a.addEventListener('click', function() { setSheet(false); });
+  });
+  sheet.addEventListener('click', function(e) {
+    if (e.target === sheet) setSheet(false);
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') setSheet(false);
+  });
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!entry.isIntersecting) return;
+        sheetLinks.forEach(function(a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['about', 'stack', 'projects', 'education', 'contact'].forEach(function(id) {
+      var node = document.getElementById(id);
+      if (node) spy.observe(node);
+    });
+  }
+
+  // ── hero role typewriter ──
+  var roleEl = document.getElementById('hero-role');
+  var roles = ['Backend', 'DevOps', 'Linux nerd'];
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    roleEl.textContent = roles[0];
+  } else {
+    var roleIndex = 0, charIndex = 0, mode = 'typing';
+    var tick = function(){
+      var current = roles[roleIndex];
+      if (mode === 'typing') {
+        charIndex++;
+        roleEl.textContent = current.slice(0, charIndex);
+        if (charIndex >= current.length) {
+          setTimeout(function(){ mode = 'deleting'; tick(); }, 1500);
+        } else {
+          setTimeout(tick, 68 + Math.random() * 32);
+        }
+        return;
+      }
+      charIndex--;
+      roleEl.textContent = current.slice(0, Math.max(0, charIndex));
+      if (charIndex <= 0) {
+        setTimeout(function(){ roleIndex = (roleIndex + 1) % roles.length; mode = 'typing'; tick(); }, 280);
+      } else {
+        setTimeout(tick, 36);
+      }
+    };
+    roleEl.textContent = '';
+    setTimeout(tick, 420);
+  }
+
+  // ── copy hero command ──
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = document.querySelector(btn.dataset.copy);
+      if (target && navigator.clipboard) navigator.clipboard.writeText(target.textContent);
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function(){ btn.textContent = old; }, 1100);
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

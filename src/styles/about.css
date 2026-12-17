@@ -1,16 +1,20 @@
-.about-text {
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  background: var(--surface);
-  padding: 24px 28px;
-  max-width: 760px;
+.about-body {
+  max-width: 660px;
 }
 
-.about-text p {
-  font-size: 0.9rem;
-  line-height: 1.95;
-  color: var(--muted);
-  letter-spacing: 0.01em;
+.about-cue {
+  display: block;
+  color: var(--accent);
+  font-size: 0.82rem;
+  margin-bottom: 10px;
 }
 
-.about-text p + p { margin-top: 14px; }
+.about-body p {
+  font-size: 0.96rem;
+  line-height: 1.9;
+  color: #b2b2aa;
+  font-weight: 400;
+}
+
+.about-body p + p { margin-top: 14px; }
+

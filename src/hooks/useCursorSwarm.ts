@@ -3,17 +3,19 @@ import type { CursorSwarmInstance, CursorSwarmOptions } from '../types/cursor-sw
 
 /** Elements animated by the site itself (hero caret, shell typewriter) or fixed chrome. */
 const SWARM_IGNORE = [
-  '.navbar',        // fixed nav: let it render immediately
-  '#canvas-container', // three.js background
-  '.tagline',       // the site has its own typewriter
-  '.prompt-body',   // the site has its own shell typewriter
-  '.chill-stack',   // chill room: always waiting for the agents
+  '.topbar',          // fixed header + controls: render immediately
+  '.contents-sheet',  // contents navigation sheet
+  '.command-prompt',  // static terminal prompt in the hero
+  '.hero-role-line',  // typewriter role line + animated caret
+  '.chill-stack',     // agents room: always waiting for the agents
 ].join(', ');
 
-/** Deliberate, readable pace while the visitor is just looking at the page. */
-const BASE_SPEED = 0.45;
+/** Fast enough that elements near the reading line are ready before the visitor gets there. */
+const BASE_SPEED = 1;
+/** Faster pace once the visitor reaches the bottom of the page (can't scroll further). */
+const END_SPEED = 2.4;
 /** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
-const MAX_BOOST = 7;
+const MAX_BOOST = 8;
 
 /** Per-frame easing while gliding into the chill room (before sticking). */
 const PARK_EASE = 0.14;
@@ -131,7 +133,8 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       speed: BASE_SPEED,
       adaptiveSpeed: true,
       maxSpeed: MAX_BOOST,
-      trigger: 0.88,
+      // Build ahead of the reading line so the visible section stays complete.
+      trigger: 0.72,
       hud: true,
       hudPosition: 'bottom-left',
       respectReducedMotion: true,
@@ -511,17 +514,46 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       ttyCleanup = detachInput;
     };
 
+    // ── speed: boost at the bottom of the page so the last elements finish quickly ──
+    let endBoosted = false;
+    const isAtEnd = () =>
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 16;
+
+    const syncEndSpeed = () => {
+      if (!swarm) return;
+      const atEnd = isAtEnd();
+      if (atEnd === endBoosted) return;
+      endBoosted = atEnd;
+      swarm.setSpeed(atEnd ? END_SPEED : BASE_SPEED);
+    };
+    const onScrollOrResize = () => syncEndSpeed();
+
+    const mountHudInAgentsRoom = () => {
+      const slot = document.getElementById('agents-hud-slot');
+      const hud = document.querySelector<HTMLElement>('.cs-hud');
+      if (!slot || !hud) return;
+      hud.style.top = '';
+      hud.style.bottom = '';
+      hud.style.left = '';
+      hud.style.right = '';
+      hud.style.zIndex = '';
+      slot.appendChild(hud);
+    };
+
     // ── lifecycle ──
     const start = () => {
       const CtorFn = window.CursorSwarm;
       if (!CtorFn) return;
+      endBoosted = false;
       swarm = new CtorFn(options);
       swarmRef.current = swarm;
       swarm.init();
+      mountHudInAgentsRoom();
       applyClaudeCursors(swarm);
       startWorkMoods();
       swarm.on('done', handleDone);
       if (swarm.progress >= 1) handleDone();
+      syncEndSpeed();
     };
 
     const jumpToTop = () => {
@@ -644,9 +676,13 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     rebuildRef.current = rebuild;
     deleteRef.current = deleteEverything;
 
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize);
     start();
 
     return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
       rebuildRef.current = () => {};
       deleteRef.current = () => {};
       teardown();

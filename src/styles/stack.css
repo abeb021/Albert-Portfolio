@@ -1,87 +1,38 @@
-.stack-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.stack-category {
-  border: 1px solid var(--border);
-  padding: 18px 20px;
-  background: var(--surface);
-  transition: border-color var(--transition);
-  position: relative;
-  overflow: hidden;
-}
-
-.stack-category:hover { border-color: var(--accent); }
-
-.stack-category::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
-}
-
-.stack-category:hover::before { transform: scaleX(1); }
-
-.stack-category h3 {
-  font-family: var(--body-font);
-  font-size: 0.6rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 4px;
-  opacity: 0.85;
-}
-
-.stack-category-description {
-  color: var(--muted);
-  font-size: 0.72rem;
-  line-height: 1.5;
-  margin-bottom: 14px;
-}
-
-.stack-icons {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 0;
-}
-
-.stack-icon-item {
+.stack-rows {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 52px;
 }
 
-.stack-icon-item span {
-  font-size: 0.64rem;
-  color: var(--muted);
+.stack-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 18px;
+  padding: 11px 0;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.1);
+  align-items: baseline;
+}
+
+.stack-row:first-child { padding-top: 3px; }
+.stack-row:last-child { border-bottom: none; }
+
+.stack-row-key {
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #64645c;
+  padding-top: 2px;
+}
+
+.stack-row-val {
+  font-size: 0.8rem;
   font-weight: 400;
-  text-align: center;
-}
-
-.stack-icon-fallback {
-  width: 44px; height: 44px;
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  color: #c9c9c1;
+  line-height: 1.8;
 }
 
 @media (max-width: 600px) {
-  .stack-grid { grid-template-columns: 1fr; }
-  .stack-icons { gap: 10px; }
+  .stack-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
