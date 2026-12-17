@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 /**
  * Hero wave field, adapted from the OpenCode mobile app's Resonance
  * onboarding screen: a lattice of small needles driven by travelling
- * concentric waves. Hovering emits travelling ripples across the field (no
- * ring stuck to the cursor) and combs the needles along the stroke; clicking
- * leaves a stronger ripple. Rendered on a 2D canvas so it stays
+ * concentric waves. Moving the pointer drags a continuous, fading wake
+ * through the lattice like a finger across water — needles swell and comb
+ * along the stroke, then relax back. Rendered on a 2D canvas so it stays
  * self-contained and cheap; colours follow the selected accent.
  */
 
@@ -41,12 +41,18 @@ interface PointerState {
   inside: boolean;
   lastX: number;
   lastY: number;
-  lastMoveAt: number;
-  lastRippleAt: number;
-  vx: number;
-  vy: number;
-  energy: number;
 }
+
+interface WakeSample {
+  x: number;
+  y: number;
+  born: number;
+  ux: number;
+  uy: number;
+}
+
+/** Seconds a wake sample takes to dissolve back into the resting lattice. */
+const WAKE_LIFE = 1.15;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -87,6 +93,10 @@ function WaveField({ accent }: WaveFieldProps) {
     let originX = 0;
     let originY = 0;
     let cells: Cell[] = [];
+    let gridMinIX = 0;
+    let gridMinIY = 0;
+    let gridCols = 0;
+    let gridRows = 0;
     let time = reduceMotion ? 2.6 : 0;
     let visible = true;
     let raf = 0;
@@ -146,6 +156,10 @@ function WaveField({ accent }: WaveFieldProps) {
       const maxIX = Math.floor((width - originX) / pitch);
       const minIY = Math.ceil(-originY / pitch);
       const maxIY = Math.floor((height - originY) / pitch);
+      gridMinIX = minIX;
+      gridMinIY = minIY;
+      gridCols = maxIX - minIX + 1;
+      gridRows = maxIY - minIY + 1;
 
       const nextCells: Cell[] = [];
       for (let iy = minIY; iy <= maxIY; iy += 1) {
@@ -166,6 +180,9 @@ function WaveField({ accent }: WaveFieldProps) {
         }
       }
       cells = nextCells;
+      wakeWeight = new Float32Array(cells.length);
+      wakeDirX = new Float32Array(cells.length);
+      wakeDirY = new Float32Array(cells.length);
     };
 
     const pointer: PointerState = {
@@ -174,44 +191,93 @@ function WaveField({ accent }: WaveFieldProps) {
       inside: false,
       lastX: 0,
       lastY: 0,
-      lastMoveAt: 0,
-      lastRippleAt: 0,
-      vx: 0,
-      vy: 0,
-      energy: 0,
     };
     const ripples: Ripple[] = [];
+    const wake: WakeSample[] = [];
+    let wakeWeight = new Float32Array(0);
+    let wakeDirX = new Float32Array(0);
+    let wakeDirY = new Float32Array(0);
 
     const spawnRipple = (x: number, y: number, amp: number) => {
       if (ripples.length >= 5) ripples.shift();
       ripples.push({ x, y, born: time, amp });
     };
 
-    const draw = (dt: number) => {
+    const addWakeSample = (x: number, y: number, ux: number, uy: number) => {
+      if (wake.length >= 220) wake.shift();
+      wake.push({ x, y, born: time, ux, uy });
+    };
+
+    const draw = () => {
       rebuildPalette();
       ctx.clearRect(0, 0, width, height);
       for (let i = 0; i < BUCKETS; i += 1) buckets[i].length = 0;
 
-      // Pointer wake relaxes when the pointer rests or leaves.
-      const nowMs = performance.now();
-      const moving = pointer.inside && nowMs - pointer.lastMoveAt < 150;
-      const targetEnergy = moving ? 1 : 0;
-      const ease = 1 - Math.exp(-dt * (targetEnergy > pointer.energy ? 14 : 2.4));
-      pointer.energy += (targetEnergy - pointer.energy) * ease;
-      if (pointer.energy < 0.002) pointer.energy = 0;
-
-      // Drop expired ripples.
+      // Drop expired ripples and wake samples.
       for (let i = ripples.length - 1; i >= 0; i -= 1) {
         if (time - ripples[i].born > 2.2) ripples.splice(i, 1);
+      }
+      for (let i = wake.length - 1; i >= 0; i -= 1) {
+        if (time - wake[i].born > WAKE_LIFE) wake.splice(i, 1);
       }
 
       const k = TWO_PI / (10 * pitch);
       const omega = 1.22;
       const fallScale = Math.max(240, Math.min(440, Math.min(width, height) * 0.55));
       const edgeFade = Math.max(36, Math.min(90, Math.min(width, height) * 0.16));
-      const pointerReach = Math.max(84, pitch * 7);
-      const pointerInv2 = 1 / (2 * (pointerReach * 0.5) * (pointerReach * 0.5));
-      const pointerActive = pointer.energy > 0.003 && pointer.inside;
+
+      // Rasterize the continuous wake trail onto the lattice once per frame:
+      // every sample only touches the cells under its soft radius.
+      for (let i = 0; i < cells.length; i += 1) {
+        wakeWeight[i] = 0;
+        wakeDirX[i] = 0;
+        wakeDirY[i] = 0;
+      }
+      if (wake.length) {
+        const reach = Math.max(66, pitch * 5.2);
+        const reach2 = reach * reach;
+        const sigma = reach * 0.42;
+        const invSigma2 = 1 / (2 * sigma * sigma);
+        for (let s = 0; s < wake.length; s += 1) {
+          const sample = wake[s];
+          const age = time - sample.born;
+          if (age < 0 || age >= WAKE_LIFE) continue;
+          const remaining = 1 - age / WAKE_LIFE;
+          const decay = remaining * remaining;
+          const minIx = Math.max(
+            gridMinIX,
+            Math.floor((sample.x - reach - originX) / pitch),
+          );
+          const maxIx = Math.min(
+            gridMinIX + gridCols - 1,
+            Math.ceil((sample.x + reach - originX) / pitch),
+          );
+          const minIy = Math.max(
+            gridMinIY,
+            Math.floor((sample.y - reach - originY) / pitch),
+          );
+          const maxIy = Math.min(
+            gridMinIY + gridRows - 1,
+            Math.ceil((sample.y + reach - originY) / pitch),
+          );
+          for (let iy = minIy; iy <= maxIy; iy += 1) {
+            const cy = originY + iy * pitch;
+            const dy = cy - sample.y;
+            const row = (iy - gridMinIY) * gridCols;
+            for (let ix = minIx; ix <= maxIx; ix += 1) {
+              const cx = originX + ix * pitch;
+              const dx = cx - sample.x;
+              const d2 = dx * dx + dy * dy;
+              if (d2 > reach2) continue;
+              const w = Math.exp(-d2 * invSigma2) * decay;
+              const ci = row + (ix - gridMinIX);
+              wakeWeight[ci] += w;
+              wakeDirX[ci] += sample.ux * w;
+              wakeDirY[ci] += sample.uy * w;
+            }
+          }
+        }
+      }
 
       const activeRipples: { x: number; y: number; age: number; amp: number }[] = [];
       for (let i = 0; i < ripples.length; i += 1) {
@@ -252,23 +318,17 @@ function WaveField({ accent }: WaveFieldProps) {
         let zi = aA * (Math.sin(phase1) + 0.32 * Math.sin(phase2));
 
         let lift = 0;
-        // Needles follow the shells deterministically; dragging combs them
-        // along the stroke direction.
+        // Needles follow the shells deterministically; the pointer's wake
+        // bends them along the stroke and lifts them like touched water.
         let ox = c.tx;
         let oy = c.ty;
 
-        if (pointerActive) {
-          const dx = c.x - pointer.x;
-          const dy = c.y - pointer.y;
-          const d2 = dx * dx + dy * dy;
-          const reach2 = pointerReach * pointerReach * 3.4;
-          if (d2 < reach2) {
-            const f = Math.exp(-d2 * pointerInv2) * pointer.energy;
-            if (f > 0.004 && moving && pointer.energy > 0.05) {
-              ox += pointer.vx * 2.4 * f;
-              oy += pointer.vy * 2.4 * f;
-            }
-          }
+        const wakeAmount = wakeWeight[ci];
+        if (wakeAmount > 0.01) {
+          const wakeLift = 1 - Math.exp(-wakeAmount * 0.55);
+          lift += wakeLift * 0.85;
+          ox += wakeDirX[ci] * 2.4;
+          oy += wakeDirY[ci] * 2.4;
         }
 
         for (let r = 0; r < activeRipples.length; r += 1) {
@@ -371,19 +431,19 @@ function WaveField({ accent }: WaveFieldProps) {
       const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
       lastFrame = now;
       time += dt;
-      draw(dt);
+      draw();
     };
 
     const redrawStatic = () => {
       rebuildGrid();
       rebuildPalette();
-      draw(0);
+      draw();
     };
     redrawRef.current = redrawStatic;
 
     const onResize = () => {
       rebuildGrid();
-      if (reduceMotion) draw(0);
+      if (reduceMotion) draw();
     };
 
     const localPoint = (event: PointerEvent): { x: number; y: number } | null => {
@@ -401,35 +461,35 @@ function WaveField({ accent }: WaveFieldProps) {
         pointer.inside = false;
         return;
       }
-      const nowMs = performance.now();
       const wasInside = pointer.inside;
+      pointer.inside = true;
       if (!wasInside) {
         pointer.lastX = point.x;
         pointer.lastY = point.y;
-        pointer.vx = 0;
-        pointer.vy = 0;
-        pointer.lastMoveAt = 0;
-        pointer.lastRippleAt = 0;
+        pointer.x = point.x;
+        pointer.y = point.y;
+        // A touch that lands without moving still dents the surface.
+        addWakeSample(point.x, point.y, 0, 0);
+        return;
       }
       const dx = point.x - pointer.lastX;
       const dy = point.y - pointer.lastY;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist > 0.5) {
-        pointer.vx = dx / dist;
-        pointer.vy = dy / dist;
-        pointer.lastMoveAt = nowMs;
+      if (dist < 1.2) return;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      // Stamp closely spaced samples along the stroke so the wake is a
+      // continuous trail, never a series of detached rings.
+      const step = Math.max(6, pitch * 0.5);
+      const count = Math.min(18, Math.max(1, Math.ceil(dist / step)));
+      for (let i = 1; i <= count; i += 1) {
+        const t = i / count;
+        addWakeSample(pointer.lastX + dx * t, pointer.lastY + dy * t, ux, uy);
       }
       pointer.x = point.x;
       pointer.y = point.y;
       pointer.lastX = point.x;
       pointer.lastY = point.y;
-      pointer.inside = true;
-      // Hovering emits a travelling wave ripple across the lattice instead
-      // of pinning a ring to the cursor.
-      if (!wasInside || nowMs - pointer.lastRippleAt > 320) {
-        pointer.lastRippleAt = nowMs;
-        spawnRipple(point.x, point.y, wasInside ? 0.6 : 0.7);
-      }
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -441,9 +501,8 @@ function WaveField({ accent }: WaveFieldProps) {
       pointer.lastX = point.x;
       pointer.lastY = point.y;
       pointer.inside = true;
-      pointer.lastMoveAt = performance.now();
-      pointer.lastRippleAt = pointer.lastMoveAt;
-      spawnRipple(point.x, point.y, 1);
+      addWakeSample(point.x, point.y, 0, 0);
+      spawnRipple(point.x, point.y, 0.85);
     };
 
     const onPointerLeave = () => {
@@ -452,7 +511,7 @@ function WaveField({ accent }: WaveFieldProps) {
 
     rebuildGrid();
     rebuildPalette();
-    draw(0);
+    draw();
 
     let observer: IntersectionObserver | null = null;
     if ('IntersectionObserver' in window) {
