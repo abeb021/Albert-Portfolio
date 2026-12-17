@@ -40,8 +40,16 @@
     _el.style.animation = '_nuhuh 1.4s cubic-bezier(0.22,1,0.36,1) forwards';
   }
 
-  // ── Block devtools shortcuts ──
-  document.addEventListener('contextmenu', function (e) { e.preventDefault(); _block(); });
+  // ── Block devtools shortcuts (desktop only: long-press on mobile is text selection) ──
+  function _isTouch() {
+    return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  }
+  document.addEventListener('contextmenu', function (e) {
+    if (_isTouch()) return;
+    e.preventDefault();
+    _block();
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'F12') { e.preventDefault(); _block(); return; }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && 'IJKC'.includes(e.key.toUpperCase())) { e.preventDefault(); _block(); return; }
