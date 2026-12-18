@@ -35,10 +35,10 @@ const END_SPEED = 2.4;
 const MAX_BOOST = 8;
 
 export const DEFAULT_SWARM_TWEAKS: SwarmTweaks = {
-  sparks: false,
-  caret: false,
-  guides: false,
-  marquee: false,
+  sparks: true,
+  caret: true,
+  guides: true,
+  marquee: true,
   labels: true,
   frames: true,
   adaptiveSpeed: true,
