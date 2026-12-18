@@ -16,7 +16,7 @@ const BASE_SPEED = 1;
 /** Faster pace once the visitor reaches the bottom of the page (can't scroll further). */
 const END_SPEED = 2.4;
 /** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
-const MAX_BOOST = 8;
+const MAX_BOOST = 3;
 
 /** Per-frame easing while gliding into the chill room (before sticking). */
 const PARK_EASE = 0.14;
@@ -52,8 +52,8 @@ type ClawdMood = keyof typeof CLAWD_SPRITES;
 /** Moods cycled while the swarm is building the page. */
 const WORK_MOODS: ClawdMood[] = ['ultrathink', 'todo', 'thinking'];
 /** Each agent re-rolls its mood on its own rhythm. */
-const WORK_MOOD_MIN_MS = 3000;
-const WORK_MOOD_MAX_MS = 8000;
+const WORK_MOOD_MIN_MS = 5000;
+const WORK_MOOD_MAX_MS = 10000;
 /** How long the page stays "passed" before the agents fall asleep. */
 const PASSED_TO_SLEEP_MS = 3500;
 
@@ -136,6 +136,13 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       maxSpeed: MAX_BOOST,
       // Build every element visible in the viewport, all the way to its bottom edge.
       trigger: 1,
+      // Calm the swarm: no sparks, blinking caret, crosshair guides or
+      // measuring marquee flashes; frame outlines and scans are toned down
+      // in styles/cursor.css so the page reads without strobing.
+      sparks: false,
+      caret: false,
+      guides: false,
+      marquee: false,
       hud: true,
       hudPosition: 'bottom-left',
       respectReducedMotion: true,
