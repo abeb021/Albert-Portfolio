@@ -618,7 +618,7 @@ function App() {
                 aria-label="Close agents room"
                 onClick={() => setChillOpen(false)}
               >
-                ×
+                –
               </button>
             </div>
             <div className="chill-term-body">
