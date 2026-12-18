@@ -611,7 +611,6 @@ function App() {
             <div className="chill-term-bar">
               <span className="chill-term-dot" aria-hidden="true"></span>
               <span className="chill-term-title">agents room</span>
-              <span className="chill-term-sub">chilling</span>
               <button
                 type="button"
                 className="chill-close"
