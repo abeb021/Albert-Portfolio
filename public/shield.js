@@ -25,19 +25,33 @@
   var _kf = document.createElement('style');
   _kf.textContent =
     '@keyframes _nuhuh{0%{opacity:0;transform:translate(-50%,-52%) scale(0.88)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}' +
-    '.nuhuh-overlay{position:fixed;top:50%;left:50%;font-family:Syne,sans-serif;font-size:3.5rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#C5F037;pointer-events:none;z-index:999999;opacity:0;white-space:nowrap;transform:translate(-50%,-50%);}' +
-    '@media (max-width:600px){.nuhuh-overlay{font-size:clamp(1.6rem,9vw,3rem);white-space:normal;width:max-content;max-width:12ch;text-align:center;line-height:1;}}';
+    '@keyframes _nuhuh-jitter{0%,100%{translate:0 0}6%{translate:-3px 1px}10%{translate:2px -1px}14%{translate:-1px 0}18%{translate:1px 1px}22%{translate:0 0}37%{translate:-2px 0}41%{translate:2px 0}45%{translate:0 0}61%{translate:-1px 1px}65%{translate:1px -1px}69%{translate:0 0}83%{translate:-2px 0}87%{translate:1px 0}91%{translate:0 0}}' +
+    '@keyframes _nuhuh-slice-a{0%,7%,17%,47%,79%,100%{opacity:0;transform:translate(0,0);clip-path:inset(0 0 100% 0)}8%{opacity:.9;transform:translate(-5px,0);clip-path:inset(12% 0 58% 0)}12%{opacity:.75;transform:translate(4px,1px);clip-path:inset(46% 0 30% 0)}39%{opacity:.85;transform:translate(5px,0);clip-path:inset(64% 0 16% 0)}43%{opacity:.7;transform:translate(-3px,-1px);clip-path:inset(26% 0 52% 0)}73%{opacity:.85;transform:translate(-4px,1px);clip-path:inset(76% 0 8% 0)}}' +
+    '@keyframes _nuhuh-slice-b{0%,19%,29%,57%,89%,100%{opacity:0;transform:translate(0,0);clip-path:inset(0 0 100% 0)}20%{opacity:.85;transform:translate(4px,-1px);clip-path:inset(22% 0 48% 0)}24%{opacity:.7;transform:translate(-3px,1px);clip-path:inset(70% 0 12% 0)}51%{opacity:.8;transform:translate(-5px,0);clip-path:inset(56% 0 22% 0)}84%{opacity:.85;transform:translate(3px,1px);clip-path:inset(8% 0 72% 0)}}' +
+    '.nuhuh-overlay{position:fixed;top:50%;left:50%;font-family:"OpenMono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:3.5rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#C5F037;text-shadow:2px 0 rgba(0,229,255,.3),-2px 0 rgba(255,59,82,.3);pointer-events:none;z-index:999999;opacity:0;white-space:nowrap;transform:translate(-50%,-50%);}' +
+    '.nuhuh-overlay::before,.nuhuh-overlay::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:0;white-space:inherit;text-align:inherit;line-height:inherit;letter-spacing:inherit;}' +
+    '.nuhuh-overlay::before{color:#00e5ff;}' +
+    '.nuhuh-overlay::after{color:#ff3b52;}' +
+    '.nuhuh-overlay._glitch::before{animation:_nuhuh-slice-a 1.4s steps(1) forwards;}' +
+    '.nuhuh-overlay._glitch::after{animation:_nuhuh-slice-b 1.4s steps(1) forwards;}' +
+    '@media (max-width:600px){.nuhuh-overlay{font-size:clamp(1.6rem,9vw,3rem);white-space:normal;width:max-content;max-width:12ch;text-align:center;line-height:1;}}' +
+    '@media (prefers-reduced-motion:reduce){.nuhuh-overlay._glitch::before,.nuhuh-overlay._glitch::after{animation:none;}}';
   document.head.appendChild(_kf);
   var _el = document.createElement('div');
   _el.className = 'nuhuh-overlay';
   document.body.appendChild(_el);
 
   function _block() {
-    _el.textContent = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+    var phrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+    _el.textContent = phrase;
+    _el.setAttribute('data-text', phrase);
     _el.style.color = _accent();
     _el.style.animation = 'none';
+    _el.classList.remove('_glitch');
     void _el.offsetWidth;
-    _el.style.animation = '_nuhuh 1.4s cubic-bezier(0.22,1,0.36,1) forwards';
+    _el.style.animation =
+      '_nuhuh 1.4s cubic-bezier(0.22,1,0.36,1) forwards, _nuhuh-jitter 1.4s steps(1) forwards';
+    _el.classList.add('_glitch');
   }
 
   // ── Block devtools shortcuts (desktop only: long-press on mobile is text selection) ──
