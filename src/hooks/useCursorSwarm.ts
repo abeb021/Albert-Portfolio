@@ -16,7 +16,7 @@ const BASE_SPEED = 1;
 /** Faster pace once the visitor reaches the bottom of the page (can't scroll further). */
 const END_SPEED = 2.4;
 /** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
-const MAX_BOOST = 3;
+const MAX_BOOST = 8;
 
 /** Per-frame easing while gliding into the chill room (before sticking). */
 const PARK_EASE = 0.14;
