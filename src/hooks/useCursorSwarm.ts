@@ -8,8 +8,24 @@ const SWARM_IGNORE = [
   '.command-prompt',  // static terminal prompt in the hero
   '.hero-role-line',  // typewriter role line + animated caret
   '.wave-field',      // canvas wave background in the hero
+  '.dev-panel',       // dev-only tweak switches
   '.chill-stack',     // agents room: always waiting for the agents
 ].join(', ');
+
+/** Live switches for the swarm's build effects (wired up in dev builds). */
+export type SwarmTweaks = {
+  sparks: boolean;
+  caret: boolean;
+  guides: boolean;
+  marquee: boolean;
+  labels: boolean;
+  frames: boolean;
+  adaptiveSpeed: boolean;
+  speed: number;
+  maxSpeed: number;
+  /** CSS-only: toned-down outlines/tags/scan glow vs the raw library look. */
+  calm: boolean;
+};
 
 /** Fast enough that elements near the reading line are ready before the visitor gets there. */
 const BASE_SPEED = 1;
@@ -17,6 +33,19 @@ const BASE_SPEED = 1;
 const END_SPEED = 2.4;
 /** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
 const MAX_BOOST = 8;
+
+export const DEFAULT_SWARM_TWEAKS: SwarmTweaks = {
+  sparks: false,
+  caret: false,
+  guides: false,
+  marquee: false,
+  labels: true,
+  frames: true,
+  adaptiveSpeed: true,
+  speed: BASE_SPEED,
+  maxSpeed: MAX_BOOST,
+  calm: true,
+};
 
 /** Per-frame easing while gliding into the chill room (before sticking). */
 const PARK_EASE = 0.14;
@@ -110,10 +139,14 @@ export interface CursorSwarmApi {
  * When every element on the page is built, the real cursors glide into the
  * "#chill" room and stick to its empty seats, following them on scroll.
  */
-export function useCursorSwarm(accent: string): CursorSwarmApi {
+export function useCursorSwarm(
+  accent: string,
+  tweaks: SwarmTweaks = DEFAULT_SWARM_TWEAKS,
+): CursorSwarmApi {
   const swarmRef = useRef<CursorSwarmInstance | null>(null);
   const rebuildRef = useRef<() => void>(() => {});
   const deleteRef = useRef<() => void>(() => {});
+  const accentRef = useRef(accent);
 
   useEffect(() => {
     const Ctor = window.CursorSwarm;
@@ -125,24 +158,23 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
     const options: CursorSwarmOptions = {
       cursors: 3,
       startPosition: 'corners',
-      palette: accent,
+      palette: accentRef.current,
       root: '#root',
       ignore: SWARM_IGNORE,
       // Once an element is built it stays built: scrolling back up must not
       // make the agents take the page apart again.
       deconstruct: false,
-      speed: BASE_SPEED,
-      adaptiveSpeed: true,
-      maxSpeed: MAX_BOOST,
+      speed: tweaks.speed,
+      adaptiveSpeed: tweaks.adaptiveSpeed,
+      maxSpeed: tweaks.maxSpeed,
       // Build every element visible in the viewport, all the way to its bottom edge.
       trigger: 1,
-      // Calm the swarm: no sparks, blinking caret, crosshair guides or
-      // measuring marquee flashes; frame outlines and scans are toned down
-      // in styles/cursor.css so the page reads without strobing.
-      sparks: false,
-      caret: false,
-      guides: false,
-      marquee: false,
+      sparks: tweaks.sparks,
+      caret: tweaks.caret,
+      guides: tweaks.guides,
+      marquee: tweaks.marquee,
+      labels: tweaks.labels,
+      frames: tweaks.frames,
       hud: true,
       hudPosition: 'bottom-left',
       respectReducedMotion: true,
@@ -532,7 +564,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       const atEnd = isAtEnd();
       if (atEnd === endBoosted) return;
       endBoosted = atEnd;
-      swarm.setSpeed(atEnd ? END_SPEED : BASE_SPEED);
+      swarm.setSpeed(atEnd ? Math.max(END_SPEED, tweaks.speed) : tweaks.speed);
     };
     const onScrollOrResize = () => syncEndSpeed();
 
@@ -696,10 +728,21 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       teardown();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [
+    tweaks.sparks,
+    tweaks.caret,
+    tweaks.guides,
+    tweaks.marquee,
+    tweaks.labels,
+    tweaks.frames,
+    tweaks.adaptiveSpeed,
+    tweaks.speed,
+    tweaks.maxSpeed,
+  ]);
 
   // Keep the swarm in sync with the accent swatches.
   useEffect(() => {
+    accentRef.current = accent;
     swarmRef.current?.setPalette(accent);
   }, [accent]);
 

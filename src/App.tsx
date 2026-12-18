@@ -2,11 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import './style.css';
 import { techStack, contact } from './config';
 import { siteContent, type Locale } from './content';
-import { useCursorSwarm } from './hooks/useCursorSwarm';
+import {
+  useCursorSwarm,
+  DEFAULT_SWARM_TWEAKS,
+  type SwarmTweaks,
+} from './hooks/useCursorSwarm';
 import WaveField from './components/WaveField';
+import DevSwarmPanel from './components/DevSwarmPanel';
 
 const ACCENTS = ['#C5F037', '#00E5FF', '#4F8BFF', '#FF8C42', '#FF3B52', '#B668FF', '#FFD100'];
 const CHILL_SEATS = ['seat-1', 'seat-2', 'seat-3'];
+const IS_DEV = process.env.NODE_ENV === 'development';
+const DEV_TWEAKS_KEY = 'dev-swarm-tweaks-v1';
+
+const loadSwarmTweaks = (): SwarmTweaks => {
+  if (!IS_DEV) return { ...DEFAULT_SWARM_TWEAKS };
+  try {
+    const raw = localStorage.getItem(DEV_TWEAKS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SwarmTweaks>;
+      return { ...DEFAULT_SWARM_TWEAKS, ...parsed };
+    }
+  } catch {
+    // ignore malformed saved tweaks
+  }
+  return { ...DEFAULT_SWARM_TWEAKS };
+};
 
 const PROJECT_META: Record<string, { born: string; role: string; kind: string; language: string }> = {
   InnoAgent: { born: '2025', role: 'Backend · DevOps', kind: 'AI platform', language: 'Go' },
@@ -42,8 +63,21 @@ function App() {
     localStorage.getItem('locale') === 'ru' ? 'ru' : 'en',
   );
   const [stars, setStars] = useState<Record<string, number>>(STAR_FALLBACK);
+  const [swarmTweaks, setSwarmTweaks] = useState<SwarmTweaks>(loadSwarmTweaks);
   const c = siteContent[locale];
-  const { rebuild, deleteEverything } = useCursorSwarm(accentColor);
+  const { rebuild, deleteEverything } = useCursorSwarm(accentColor, swarmTweaks);
+
+  // Dev-only tweak panel persists its combination and switches the calm CSS
+  // look on/off; production always keeps the default calm styles.
+  useEffect(() => {
+    document.documentElement.dataset.swarmFx = swarmTweaks.calm ? 'calm' : 'raw';
+    if (!IS_DEV) return;
+    try {
+      localStorage.setItem(DEV_TWEAKS_KEY, JSON.stringify(swarmTweaks));
+    } catch {
+      // storage unavailable
+    }
+  }, [swarmTweaks]);
 
   const reposKey = c.projects
     .map((project) => repoFromUrl(project.url))
@@ -549,6 +583,15 @@ function App() {
           </div>
         </section>
       </main>
+
+      {IS_DEV && (
+        <DevSwarmPanel
+          tweaks={swarmTweaks}
+          onChange={setSwarmTweaks}
+          onRebuild={rebuild}
+          onReset={() => setSwarmTweaks({ ...DEFAULT_SWARM_TWEAKS })}
+        />
+      )}
 
       {!chillOpen && (
         <button

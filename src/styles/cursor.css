@@ -10,7 +10,6 @@
   height: 40px;
   animation: cs-claude-bob 4.2s ease-in-out infinite;
   transition: transform 0.45s ease;
-  filter: brightness(0.94) saturate(0.92);
   pointer-events: none;
   user-select: none;
 }
@@ -32,10 +31,6 @@
   padding: 2px 5px;
   font-size: 8px;
   letter-spacing: 0.06em;
-  opacity: 0.72;
-  background: rgba(12, 12, 12, 0.78);
-  color: #c9c9c9;
-  border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
 }
 
 .cs-layer .cs-cur.cs-flip > span {
@@ -43,59 +38,64 @@
   right: 42px;
 }
 
-/* ── calm down the build effects: no strobing flashes or bright overlays ── */
-.cs-layer .cs-cur.cs-dim {
+/* ── calm look (default; dev panel can switch it off to compare raw) ── */
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-cur.cs-dim {
   opacity: 0.32;
 }
 
-.cs-layer .cs-mq {
+html:not([data-swarm-fx="raw"]) .cs-cur .cs-claude {
+  filter: brightness(0.94) saturate(0.92);
+}
+
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-cur > span {
+  opacity: 0.72;
+  background: rgba(12, 12, 12, 0.78);
+  color: #c9c9c9;
+  border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
+}
+
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-mq {
   border-color: color-mix(in srgb, var(--c) 42%, transparent);
   background: color-mix(in srgb, var(--c) 3%, transparent);
 }
 
-.cs-layer .cs-mq i {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-mq i {
   width: 5px;
   height: 5px;
   background: #0c0c0c;
   border-color: color-mix(in srgb, var(--c) 55%, transparent);
 }
 
-.cs-layer .cs-mq b {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-mq b {
   background: rgba(12, 12, 12, 0.85);
   color: #c9c9c9;
   border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
 }
 
-.cs-layer .cs-gd.cs-h {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-gd.cs-h {
   border-top-color: color-mix(in srgb, var(--c) 24%, transparent);
 }
 
-.cs-layer .cs-gd.cs-v {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-gd.cs-v {
   border-left-color: color-mix(in srgb, var(--c) 24%, transparent);
 }
 
-.cs-layer .cs-box i {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-box i {
   background: color-mix(in srgb, var(--c) 48%, transparent);
 }
 
 /* kill the frame's bright accent fill flash */
-.cs-layer .cs-box .f {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-box .f {
   opacity: 0 !important;
   background: transparent !important;
 }
 
-.cs-layer .cs-scan {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-scan {
   background: color-mix(in srgb, var(--c) 55%, transparent);
   box-shadow: 0 0 8px 2px color-mix(in srgb, var(--c) 28%, transparent);
 }
 
-.cs-layer .cs-drop {
+html:not([data-swarm-fx="raw"]) .cs-layer .cs-drop {
   border-color: color-mix(in srgb, var(--c) 45%, transparent);
   background: color-mix(in srgb, var(--c) 4%, transparent);
-}
-
-/* sparks and the blinking caret are disabled in the hook; hide them even if enabled */
-.cs-layer .cs-spark,
-.cs-layer .cs-caret {
-  display: none !important;
 }
