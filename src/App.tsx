@@ -34,7 +34,10 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
 
 function App() {
   const roleRef = useRef<HTMLSpanElement>(null);
+  const clawdButtonRef = useRef<HTMLButtonElement>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
+  const [clawdOpen, setClawdOpen] = useState(false);
+  const [factIndex, setFactIndex] = useState(0);
   const [chillOpen, setChillOpen] = useState(() => !window.matchMedia('(max-width: 768px)').matches);
   const [activeSection, setActiveSection] = useState('top');
   const [accentColor, setAccentColor] = useState(
@@ -62,7 +65,21 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = locale;
     localStorage.setItem('locale', locale);
+    setFactIndex(0);
   }, [locale]);
+
+  // Clawd chat: Escape closes the dialogue and returns focus to Clawd.
+  useEffect(() => {
+    if (!clawdOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setClawdOpen(false);
+        clawdButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [clawdOpen]);
 
   // Contents sheet: body scroll lock + Escape to close
   useEffect(() => {
@@ -202,6 +219,12 @@ function App() {
   }, [c.heroRoles]);
 
   const closeSheet = () => setContentsOpen(false);
+  const closeClawd = () => {
+    setClawdOpen(false);
+    clawdButtonRef.current?.focus();
+  };
+  const currentFact = c.funFacts[factIndex % Math.max(1, c.funFacts.length)] ?? '';
+  const nextFact = () => setFactIndex((index) => (index + 1) % Math.max(1, c.funFacts.length));
 
   return (
     <>
@@ -331,6 +354,68 @@ function App() {
                 {c.sections.contact}
               </a>
             </div>
+          </div>
+          <div className="clawd-dock">
+            <button
+              ref={clawdButtonRef}
+              type="button"
+              className="clawd-btn"
+              onClick={() => setClawdOpen((open) => !open)}
+              aria-expanded={clawdOpen}
+              aria-controls="clawd-chat"
+              aria-label={clawdOpen ? c.clawd.close : c.clawd.open}
+              title={clawdOpen ? c.clawd.close : c.clawd.open}
+            >
+              {!clawdOpen && (
+                <span className="clawd-hint" aria-hidden="true">
+                  {c.clawd.hint}
+                </span>
+              )}
+              <img
+                src={`${process.env.PUBLIC_URL ?? ''}/clawd-thinking.gif`}
+                alt=""
+                draggable={false}
+              />
+            </button>
+            {clawdOpen && (
+              <aside
+                className="clawd-bubble"
+                id="clawd-chat"
+                aria-label={`${c.clawd.tag} — clawd`}
+              >
+                <div className="clawd-bubble-head">
+                  <span className="clawd-who">
+                    <span className="clawd-dot" aria-hidden="true" />
+                    <b>clawd</b> · {c.clawd.who}
+                  </span>
+                  <button
+                    type="button"
+                    className="clawd-close"
+                    onClick={closeClawd}
+                    aria-label={c.clawd.close}
+                    title={c.clawd.close}
+                  >
+                    ×
+                  </button>
+                </div>
+                <p className="clawd-fact" aria-live="polite">
+                  <span className="clawd-fact-tag">{c.clawd.tag}{' //'}</span>{' '}
+                  <span className="clawd-fact-text" key={`${locale}-${factIndex}`}>
+                    {currentFact}
+                  </span>
+                </p>
+                <div className="clawd-bubble-foot">
+                  <button type="button" className="clawd-more" onClick={nextFact}>
+                    {c.clawd.more} <span aria-hidden="true">↻</span>
+                  </button>
+                  {c.funFacts.length > 1 && (
+                    <span className="clawd-count">
+                      {pad2((factIndex % c.funFacts.length) + 1)}/{pad2(c.funFacts.length)}
+                    </span>
+                  )}
+                </div>
+              </aside>
+            )}
           </div>
         </section>
 

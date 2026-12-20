@@ -8,6 +8,7 @@ const SWARM_IGNORE = [
   '.command-prompt',  // static terminal prompt in the hero
   '.hero-role-line',  // typewriter role line + animated caret
   '.wave-field',      // canvas wave background in the hero
+  '.clawd-dock',      // interactive Clawd helper in the hero
   '.chill-stack',     // agents room: always waiting for the agents
 ].join(', ');
 

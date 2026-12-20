@@ -4,6 +4,15 @@ export type Locale = 'en' | 'ru';
 
 export type NavLink = { label: string; href: string };
 
+export type ClawdCopy = {
+  open: string;
+  close: string;
+  hint: string;
+  who: string;
+  tag: string;
+  more: string;
+};
+
 export type SiteContent = {
   name: string;
   nav: NavLink[];
@@ -25,6 +34,8 @@ export type SiteContent = {
     status: string;
   };
   statusOpen: string;
+  clawd: ClawdCopy;
+  funFacts: string[];
   stackLede: string;
   connectTitle: string;
   coverLabel: string;
@@ -84,6 +95,20 @@ export const siteContent: Record<Locale, SiteContent> = {
       status: 'Status',
     },
     statusOpen: 'Open to opportunities',
+    clawd: {
+      open: 'Ask Clawd for a fun fact',
+      close: 'Close dialogue',
+      hint: 'fun fact?',
+      who: 'agent says',
+      tag: 'fun fact',
+      more: 'ask for more',
+    },
+    funFacts: [
+      'This site is built on a 4 GiB Haier laptop running NixOS — a headless, disposable box for coding agents.',
+      'The little agents drawing this page are Clawd stickers from a CursorSwarm — they re-roll moods while the page builds.',
+      'I can reach this machine over LAN and Tailscale, so I can vibe-code on it remotely.',
+      'The disk has just two partitions — NIXBOOT and NIXROOT — and no encryption, because the whole machine is disposable.',
+    ],
     stackLede:
       'Tools I reach for when building and running backend systems — from language primitives to observability.',
     connectTitle: "Let's connect.",
@@ -176,6 +201,20 @@ export const siteContent: Record<Locale, SiteContent> = {
       status: 'Статус',
     },
     statusOpen: 'Открыт к предложениям',
+    clawd: {
+      open: 'Спросить Clawd про забавный факт',
+      close: 'Закрыть диалог',
+      hint: 'факт?',
+      who: 'агент говорит',
+      tag: 'факт',
+      more: 'ещё факт',
+    },
+    funFacts: [
+      'Этот сайт собирается на ноутбуке Haier с 4 ГБ ОЗУ под NixOS — одноразовом headless-боксе для кодинг-агентов.',
+      'Маленькие агенты, рисующие эту страницу, — стикеры Clawd из CursorSwarm: пока страница собирается, они меняют настроение.',
+      'У меня есть доступ к этой машине по LAN и через Tailscale — так что я могу вайбкодить на ней удалённо.',
+      'На диске всего два раздела — NIXBOOT и NIXROOT — и никакого шифрования, потому что вся машина одноразовая.',
+    ],
     stackLede:
       'Инструменты, к которым я тянусь при разработке и эксплуатации бэкенда — от языков до наблюдаемости.',
     connectTitle: 'Связаться.',
