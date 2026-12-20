@@ -9,9 +9,9 @@ const ACCENTS = ['#C5F037', '#00E5FF', '#4F8BFF', '#FF8C42', '#FF3B52', '#B668FF
 const CHILL_SEATS = ['seat-1', 'seat-2', 'seat-3'];
 
 const PROJECT_META: Record<string, { born: string; role: string; kind: string; language: string }> = {
-  InnoAgent: { born: '2025', role: 'Backend · DevOps', kind: 'AI platform', language: 'Go' },
-  'Wave Connect': { born: '2025', role: 'Backend', kind: 'Social backend', language: 'Go' },
-  'Weather Alert Service': { born: '2024', role: 'Backend', kind: 'Microservices', language: 'Go' },
+  InnoAgent: { born: '2026', role: 'Backend · DevOps', kind: 'AI platform', language: 'Go' },
+  'Wave Connect': { born: '2026', role: 'Backend', kind: 'Social backend', language: 'Go' },
+  'Weather Alert Service': { born: '2026', role: 'Backend', kind: 'Microservices', language: 'Go' },
   ScoutOSINT: { born: '2026', role: 'Backend · Frontend', kind: 'OSINT harness', language: 'Python' },
 };
 
