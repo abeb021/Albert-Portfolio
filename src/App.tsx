@@ -425,7 +425,7 @@ function App() {
         </section>
 
         {/* Pl. 03 — Projects / Passports */}
-        <section className="plate" data-tone="base" data-plate="03" id="projects">
+        <section className="plate" data-tone="ink" data-plate="03" id="projects">
           <header className="plate-head">
             <div className="plate-id">
               <span className="num">Pl. 03/05</span>
