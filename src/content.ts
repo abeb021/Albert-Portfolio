@@ -215,7 +215,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     ],
     stackLede:
       'Инструменты, к которым я тянусь при разработке и эксплуатации бэкенда — от языков до наблюдаемости.',
-    connectTitle: 'Связаться.',
+    connectTitle: 'Связаться со мной.',
     coverLabel: 'Обложка',
     contentsLabel: 'Содержание',
     about: [
