@@ -96,6 +96,13 @@ export const projects: Project[] = [
     stack: ["Go", "PostgreSQL", "Redis", "Kafka", "Docker", "JWT"],
     url: "https://github.com/abeb021/Weather-Alert-Service",
   },
+  {
+    title: "ScoutOSINT",
+    description: "Local-first, MCP-native OSINT harness: bring your own AI provider while Scout supplies registered MCP tools with policy/approval gates, retained evidence, an evidence-linked research map, signal-weighted identity graph, dossiers/reports, replay, benchmarks, watchlists and a zero-build web UI.",
+    image: "/projects/scoutosint_logo.svg",
+    stack: ["Python", "FastAPI", "MCP", "SQLite", "SQLCipher", "Docker", "GitHub Actions", "vanilla JS"],
+    url: "https://github.com/abeb021/ScoutOSINT",
+  },
 ];
 
 export const contact: ContactItem[] = [

@@ -49,6 +49,10 @@ const STACKS = {
     'Go', 'PostgreSQL', 'Redis', 'Kafka', 'Docker', 'Nginx',
     'Prometheus', 'Grafana', 'Loki', 'OpenTelemetry', 'GitHub Actions',
   ],
+  scout: [
+    'Python', 'FastAPI', 'MCP', 'SQLite', 'SQLCipher', 'Docker',
+    'GitHub Actions', 'vanilla JS',
+  ],
 };
 
 export const siteContent: Record<Locale, SiteContent> = {
@@ -124,6 +128,14 @@ export const siteContent: Record<Locale, SiteContent> = {
         image: '/projects/weather_alert_logo.svg',
         stack: STACKS.weather,
         url: 'https://github.com/abeb021/Weather-Alert-Service',
+      },
+      {
+        title: 'ScoutOSINT',
+        description:
+          'Local-first, MCP-native OSINT harness that lets analysts bring their own AI provider while Scout supplies the investigation plumbing: a planner-executor-verifier-reporter loop, schema- and policy-checked MCP tools with approval gates, retained evidence, an evidence-linked research map, signal-weighted identity resolution and link chart, dossiers/reports, replay and benchmarks. Built-in web, DNS, OSINT and extended-intel MCP servers cover passive-by-default searches, public records, sanctions screening, on-chain lookups and more, with optional SQLCipher database encryption, local watchlists and a zero-build web UI.',
+        image: '/projects/scoutosint_logo.svg',
+        stack: STACKS.scout,
+        url: 'https://github.com/abeb021/ScoutOSINT',
       },
     ],
     education: {
@@ -208,6 +220,14 @@ export const siteContent: Record<Locale, SiteContent> = {
         image: '/projects/weather_alert_logo.svg',
         stack: STACKS.weather,
         url: 'https://github.com/abeb021/Weather-Alert-Service',
+      },
+      {
+        title: 'ScoutOSINT',
+        description:
+          'Local-first OSINT-харнесс с нативной поддержкой MCP: аналитик приносит свою AI-модель, а Scout даёт инженерную обвязку — цикл planner-executor-verifier-reporter, MCP-инструменты со схемами, политиками и подтверждениями, сохранённые доказательства, исследовательскую карту и граф личностей со взвешенными сигналами, досье/отчёты, replay и бенчмарки. Встроенные MCP-серверы web, DNS, OSINT и extended-intel покрывают пассивный поиск, публичные реестры, санкционный скрининг, on-chain проверки и другое; опционально — SQLCipher-шифрование баз, локальные watchlists и веб-интерфейс без сборки.',
+        image: '/projects/scoutosint_logo.svg',
+        stack: STACKS.scout,
+        url: 'https://github.com/abeb021/ScoutOSINT',
       },
     ],
     education: {

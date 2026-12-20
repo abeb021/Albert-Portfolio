@@ -12,6 +12,7 @@ const PROJECT_META: Record<string, { born: string; role: string; kind: string; l
   InnoAgent: { born: '2025', role: 'Backend · DevOps', kind: 'AI platform', language: 'Go' },
   'Wave Connect': { born: '2025', role: 'Backend', kind: 'Social backend', language: 'Go' },
   'Weather Alert Service': { born: '2024', role: 'Backend', kind: 'Microservices', language: 'Go' },
+  ScoutOSINT: { born: '2026', role: 'Backend · Frontend', kind: 'OSINT harness', language: 'Python' },
 };
 
 const PLATE_SUBTITLES = ['Specimen', 'Construction', 'Passports', 'Institution', 'Links'];
@@ -20,6 +21,7 @@ const STAR_FALLBACK: Record<string, number> = {
   'inno-agent/inno-agent': 3,
   'abeb021/Wave-Connect': 5,
   'abeb021/Weather-Alert-Service': 2,
+  'abeb021/ScoutOSINT': 1,
 };
 
 const repoFromUrl = (url: string): string | null => {
