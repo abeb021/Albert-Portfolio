@@ -105,7 +105,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     funFacts: [
       'This site is built on a 4 GiB Haier laptop running NixOS — a headless, disposable box for coding agents.',
-      'The little agents drawing this page are Clawd stickers from a CursorSwarm — they re-roll moods while the page builds.',
+      'The little agents drawing this page are a CursorSwarm with Claude stickers — they re-roll moods while the page builds.',
       'I can reach this machine over LAN and Tailscale, so I can vibe-code on it remotely.',
       'The disk has just two partitions — NIXBOOT and NIXROOT — and no encryption, because the whole machine is disposable.',
     ],
@@ -211,7 +211,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     funFacts: [
       'Этот сайт собирается на ноутбуке Haier с 4 ГБ ОЗУ под NixOS — одноразовом headless-боксе для кодинг-агентов.',
-      'Маленькие агенты, рисующие эту страницу, — стикеры Clawd из CursorSwarm: пока страница собирается, они меняют настроение.',
+      'Маленькие агенты, рисующие эту страницу, — это CursorSwarm со стикерами Claude: пока страница собирается, они меняют настроение.',
       'У меня есть доступ к этой машине по LAN и через Tailscale — так что я могу вайбкодить на ней удалённо.',
       'На диске всего два раздела — NIXBOOT и NIXROOT — и никакого шифрования, потому что вся машина одноразовая.',
     ],
