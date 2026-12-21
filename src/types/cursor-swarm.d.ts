@@ -84,8 +84,6 @@ export interface CursorSwarmInstance {
   readonly progress: number;
   readonly colors: string[];
   readonly agents: CursorSwarmAgent[];
-  /** Resolved options; the adaptive boost cap is read live from here. */
-  opts: CursorSwarmOptions;
   init(): this;
   pause(): this;
   resume(): this;

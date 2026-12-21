@@ -16,16 +16,8 @@ const SWARM_IGNORE = [
 const BASE_SPEED = 1;
 /** Faster pace once the visitor reaches the bottom of the page (can't scroll further). */
 const END_SPEED = 2.4;
-/**
- * Hard ceiling on the effective animation rate (speed × adaptive boost).
- * The library scales every tween by this rate, so an uncapped scroll backlog
- * (up to 8× base, and 19× at the bottom) turns the marquee, sparks and frame
- * outlines into one-frame flashes — the build effects visibly flicker while
- * scrolling. Keeping the combined rate modest lets the agents catch up
- * without strobing.
- */
-const MAX_RATE = 3;
-const boostFor = (speed: number) => MAX_RATE / speed;
+/** Multiplier cap the library's adaptive boost may apply to BASE_SPEED. */
+const MAX_BOOST = 8;
 
 /** Per-frame easing while gliding into the chill room (before sticking). */
 const PARK_EASE = 0.14;
@@ -142,7 +134,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       deconstruct: false,
       speed: BASE_SPEED,
       adaptiveSpeed: true,
-      maxSpeed: boostFor(BASE_SPEED),
+      maxSpeed: MAX_BOOST,
       // Build every element visible in the viewport, all the way to its bottom edge.
       trigger: 1,
       sparks: true,
@@ -540,9 +532,7 @@ export function useCursorSwarm(accent: string): CursorSwarmApi {
       const atEnd = isAtEnd();
       if (atEnd === endBoosted) return;
       endBoosted = atEnd;
-      const speed = atEnd ? END_SPEED : BASE_SPEED;
-      swarm.opts.maxSpeed = boostFor(speed);
-      swarm.setSpeed(speed);
+      swarm.setSpeed(atEnd ? END_SPEED : BASE_SPEED);
     };
     const onScrollOrResize = () => syncEndSpeed();
 
