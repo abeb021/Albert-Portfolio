@@ -4,6 +4,15 @@ export type Locale = 'en' | 'ru';
 
 export type NavLink = { label: string; href: string };
 
+export type StudyBook = {
+  title: string;
+  kicker: string;
+  description: string;
+  href: string;
+  stats: { value: string; label: string }[];
+  stack: string[];
+};
+
 export type ClawdCopy = {
   open: string;
   close: string;
@@ -19,6 +28,7 @@ export type SiteContent = {
   sections: {
     about: string;
     stack: string;
+    books: string;
     projects: string;
     education: string;
     contact: string;
@@ -37,6 +47,11 @@ export type SiteContent = {
   clawd: ClawdCopy;
   funFacts: string[];
   stackLede: string;
+  books: {
+    lede: string;
+    openLabel: string;
+    items: StudyBook[];
+  };
   connectTitle: string;
   coverLabel: string;
   contentsLabel: string;
@@ -72,6 +87,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     nav: [
       { label: 'About', href: '#about' },
       { label: 'Stack', href: '#stack' },
+      { label: 'Books', href: '#books' },
       { label: 'Projects', href: '#projects' },
       { label: 'Education', href: '#education' },
       { label: 'Connect', href: '#contact' },
@@ -79,6 +95,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     sections: {
       about: 'About',
       stack: 'Stack',
+      books: 'Study books',
       projects: 'Projects',
       education: 'Education',
       contact: 'Connect',
@@ -110,6 +127,41 @@ export const siteContent: Record<Locale, SiteContent> = {
     ],
     stackLede:
       'Tools I reach for when building and running backend systems — from language primitives to observability.',
+    books: {
+      lede:
+        'Two interactive books I built from scratch — each lesson pairs a written walkthrough with a real 3D WebGL stage you can orbit and step through, plus live labs and checkpoints. Read them right here on abeb.tech.',
+      openLabel: 'Open book',
+      items: [
+        {
+          title: 'Kubernetes',
+          kicker: 'Interactive study book',
+          description:
+            'From cluster anatomy and core objects to workloads, networking, RBAC, observability, high availability and GitOps. Step through 3D stages for the control plane, rollouts, services, scheduling and stateful storage, then break each mechanism in a live lab.',
+          href: '/study/kubernetes/',
+          stats: [
+            { value: '17', label: 'lessons' },
+            { value: '3', label: 'levels' },
+            { value: '6', label: 'labs' },
+            { value: '17', label: '3D stages' },
+          ],
+          stack: ['Kubernetes', '3D WebGL', 'Live labs', 'Checkpoints'],
+        },
+        {
+          title: 'Go',
+          kicker: 'Interactive study book',
+          description:
+            'From the toolchain, slices, interfaces and errors to the GMP scheduler, channels, context, escape analysis and GC, production HTTP and builds. Real 3D stages show goroutines, queues, backing arrays and heap objects moving as you step through them.',
+          href: '/study/go/',
+          stats: [
+            { value: '16', label: 'lessons' },
+            { value: '3', label: 'levels' },
+            { value: '7', label: 'labs' },
+            { value: '16', label: '3D stages' },
+          ],
+          stack: ['Go', 'Runtime internals', '3D WebGL', 'Live labs'],
+        },
+      ],
+    },
     connectTitle: "Let's connect.",
     coverLabel: 'Cover',
     contentsLabel: 'Contents',
@@ -177,6 +229,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     nav: [
       { label: 'Обо мне', href: '#about' },
       { label: 'Стек', href: '#stack' },
+      { label: 'Книги', href: '#books' },
       { label: 'Проекты', href: '#projects' },
       { label: 'Образование', href: '#education' },
       { label: 'Контакты', href: '#contact' },
@@ -184,6 +237,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     sections: {
       about: 'Обо мне',
       stack: 'Стек',
+      books: 'Учебники',
       projects: 'Проекты',
       education: 'Образование',
       contact: 'Контакты',
@@ -215,6 +269,41 @@ export const siteContent: Record<Locale, SiteContent> = {
     ],
     stackLede:
       'Инструменты, к которым я тянусь при разработке и эксплуатации бэкенда — от языков до наблюдаемости.',
+    books: {
+      lede:
+        'Два интерактивных учебника, написанных с нуля: каждый урок сочетает текстовый разбор с настоящей 3D-сценой на WebGL, которую можно вращать и пошагово проходить, а также живые лаборатории и проверочные вопросы. Читать прямо здесь, на abeb.tech.',
+      openLabel: 'Открыть книгу',
+      items: [
+        {
+          title: 'Kubernetes',
+          kicker: 'Интерактивный учебник',
+          description:
+            'От устройства кластера и базовых объектов до workloads, сетей, RBAC, наблюдаемости, отказоустойчивости и GitOps. Пошаговые 3D-сцены про control plane, rollout, сервисы, планировщик и хранилища, а затем — живые лаборатории, где каждую механику можно сломать и переиграть.',
+          href: '/study/kubernetes/',
+          stats: [
+            { value: '17', label: 'уроков' },
+            { value: '3', label: 'уровня' },
+            { value: '6', label: 'лабораторий' },
+            { value: '17', label: '3D-сцен' },
+          ],
+          stack: ['Kubernetes', '3D WebGL', 'Лаборатории', 'Чекпоинты'],
+        },
+        {
+          title: 'Go',
+          kicker: 'Интерактивный учебник',
+          description:
+            'От тулчейна, слайсов, интерфейсов и ошибок до GMP-планировщика, каналов, контекста, escape-анализа и GC, production HTTP и сборки. Настоящие 3D-сцены показывают горутины, очереди, массивы и объекты кучи в движении.',
+          href: '/study/go/',
+          stats: [
+            { value: '16', label: 'уроков' },
+            { value: '3', label: 'уровня' },
+            { value: '7', label: 'лабораторий' },
+            { value: '16', label: '3D-сцен' },
+          ],
+          stack: ['Go', 'Runtime internals', '3D WebGL', 'Лаборатории'],
+        },
+      ],
+    },
     connectTitle: 'Связаться со мной.',
     coverLabel: 'Обложка',
     contentsLabel: 'Содержание',

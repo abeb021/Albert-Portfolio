@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0c0c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/terminal-svgrepo-com.svg" />
+    <meta name="description" content="Interactive study books by Albert — Kubernetes and Go." />
+    <title>Study books — Albert</title>
+    <style>
+      @font-face { font-family: 'OpenMono'; src: local('OpenMono'); font-display: swap; }
+      :root { color-scheme: dark; --bg: #0c0c0c; --ink: #fafafa; --weak: #aeaeae; --faint: #6a6a6a; --hair: rgba(255,255,255,.16); --hair-strong: rgba(255,255,255,.32); --accent: #4F8BFF; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background: var(--bg); color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+      main { max-width: 1040px; margin: 0 auto; padding: clamp(28px, 7vw, 88px) clamp(18px, 4vw, 40px) 64px; }
+      .top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--hair-strong); font-family: 'OpenMono', ui-monospace, monospace; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+      .top a { color: var(--weak); text-decoration: none; }
+      .top a:hover { color: var(--ink); }
+      .top .num { color: var(--faint); }
+      h1 { font-family: 'OpenMono', ui-monospace, monospace; font-weight: 400; font-size: clamp(2.8rem, 9vw, 6.8rem); line-height: .92; letter-spacing: -.055em; margin-top: clamp(28px, 7vw, 64px); }
+      .lede { max-width: 42em; margin-top: 18px; color: var(--weak); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; }
+      .books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: clamp(28px, 5vw, 52px); }
+      .book { display: flex; flex-direction: column; gap: 14px; padding: clamp(18px, 2.6vw, 28px); background: #161616; box-shadow: 0 0 0 1px var(--hair-strong); color: var(--ink); text-decoration: none; min-width: 0; transition: box-shadow .15s; }
+      .book:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 1px var(--hair-strong); }
+      .book-top { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--hair); font-family: 'OpenMono', ui-monospace, monospace; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+      h2 { font-family: 'OpenMono', ui-monospace, monospace; font-weight: 400; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: .95; letter-spacing: -.05em; }
+      .kicker { color: var(--accent); font-family: 'OpenMono', ui-monospace, monospace; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+      p.desc { color: var(--weak); font-size: 14px; line-height: 1.6; }
+      .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: auto; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+      .stat { display: flex; flex-direction: column; gap: 3px; padding: 10px 10px 10px 0; border-right: 1px solid var(--hair); }
+      .stat:last-child { border-right: 0; }
+      .stat b { font-family: 'OpenMono', ui-monospace, monospace; font-weight: 400; font-size: 15px; letter-spacing: -.02em; }
+      .stat span { font-family: 'OpenMono', ui-monospace, monospace; font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+      .open { display: flex; justify-content: space-between; align-items: center; font-family: 'OpenMono', ui-monospace, monospace; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+      .open i { font-style: normal; font-size: 18px; color: var(--weak); transition: transform .2s cubic-bezier(.23,1,.32,1), color .15s; }
+      .book:hover .open i { transform: translate(3px, -3px); color: var(--ink); }
+      footer { margin-top: 42px; padding-top: 14px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; font-family: 'OpenMono', ui-monospace, monospace; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+      footer a { color: var(--weak); text-decoration: none; }
+      footer a:hover { color: var(--ink); }
+      @media (max-width: 760px) { .books { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <a href="/">← abeb.tech</a>
+        <span><span class="num">/</span> study books</span>
+      </div>
+      <h1>Study books</h1>
+      <p class="lede">Interactive books I built from scratch. Each lesson pairs a written walkthrough with a real 3D WebGL stage you can orbit and step through, plus live labs and checkpoints.</p>
+      <div class="books">
+        <a class="book" href="/study/kubernetes/">
+          <div class="book-top"><span>Book 01</span><span>Kubernetes</span></div>
+          <h2>Kubernetes</h2>
+          <div class="kicker">Interactive study book</div>
+          <p class="desc">From cluster anatomy and core objects to workloads, networking, RBAC, observability, high availability and GitOps — with live simulators for scheduling, rollouts, probes, QoS and NetworkPolicy.</p>
+          <div class="stats">
+            <div class="stat"><b>17</b><span>lessons</span></div>
+            <div class="stat"><b>6</b><span>labs</span></div>
+            <div class="stat"><b>17</b><span>3D stages</span></div>
+          </div>
+          <div class="open">Open book <i aria-hidden="true">↗</i></div>
+        </a>
+        <a class="book" href="/study/go/">
+          <div class="book-top"><span>Book 02</span><span>Go</span></div>
+          <h2>Go</h2>
+          <div class="kicker">Interactive study book</div>
+          <p class="desc">From the toolchain, slices, interfaces and errors to the GMP scheduler, channels, context, GC and production HTTP — with live simulators for slices, defers, racing goroutines and memory.</p>
+          <div class="stats">
+            <div class="stat"><b>16</b><span>lessons</span></div>
+            <div class="stat"><b>7</b><span>labs</span></div>
+            <div class="stat"><b>16</b><span>3D stages</span></div>
+          </div>
+          <div class="open">Open book <i aria-hidden="true">↗</i></div>
+        </a>
+      </div>
+      <footer>
+        <span>© 2026 Albert · Study books</span>
+        <span><a href="/">Portfolio ↗</a> · <a href="https://github.com/abeb021">GitHub ↗</a></span>
+      </footer>
+    </main>
+  </body>
+</html>
