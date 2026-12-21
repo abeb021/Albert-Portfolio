@@ -168,7 +168,8 @@
     /* ================= styles ================= */
     const CSS = `
 .cs-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
-.cs-layer *{box-sizing:border-box}
+.cs-fx{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+.cs-layer *,.cs-fx *{box-sizing:border-box}
 .cs-cur{position:absolute;top:0;left:0;will-change:transform;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45));transition:opacity .4s ease}
 .cs-cur svg{display:block}.cs-cur path{transition:fill .4s ease,stroke .4s ease}
 .cs-cur span{position:absolute;left:18px;top:20px;white-space:nowrap;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;background:var(--c);color:var(--ink,#000);padding:4px 7px;transition:opacity .4s ease,background .4s ease,color .4s ease}
@@ -299,6 +300,13 @@ html.cs-cloak body{visibility:hidden}
             this.root = resolveEl(this.opts.root) || document.body;
             this.state = 'running';
 
+            this.fxLayer = document.createElement('div');
+            this.fxLayer.className = 'cs-fx';
+            this.fxLayer.setAttribute('aria-hidden', 'true');
+            this.fxLayer.style.zIndex = this.opts.zIndex - 1;
+            document.body.appendChild(this.fxLayer);
+            this._sizeFx();
+
             this.layer = document.createElement('div');
             this.layer.className = 'cs-layer';
             this.layer.setAttribute('aria-hidden', 'true');
@@ -362,6 +370,7 @@ html.cs-cloak body{visibility:hidden}
             if (this.hud) this.hud.style.opacity = 0;
             setTimeout(() => {
                 if (this.layer) this.layer.remove();
+                if (this.fxLayer) this.fxLayer.remove();
                 if (this.hud) this.hud.remove();
             }, 450);
             this._emit('stop');
@@ -374,6 +383,7 @@ html.cs-cloak body{visibility:hidden}
             this.stop({ reveal: true });
             this.records.forEach(r => this._restore(r));
             if (this.layer) this.layer.remove();
+            if (this.fxLayer) this.fxLayer.remove();
             if (this.hud) this.hud.remove();
             this.records = [];
             this.byEl.clear();
@@ -698,10 +708,12 @@ html.cs-cloak body{visibility:hidden}
                 const color = c.color || colors[i % colors.length];
                 const roles = c.role ? [].concat(c.role) : roleSets[i];
                 const a = { name, color, roles, q: [], busy: false, i, fixedColor: !!c.color, els: [] };
-                const mk = (cls, inner) => { const d = document.createElement('div'); d.className = cls; d.style.transform = OFF; if (inner) d.innerHTML = inner; this.layer.appendChild(d); a.els.push(d); return d; };
+                // Element-bound effects live in a document-anchored layer so they scroll
+                // with their targets instead of chasing the target's viewport rect.
+                const mk = (cls, inner, layer = this.fxLayer) => { const d = document.createElement('div'); d.className = cls; d.style.transform = OFF; if (inner) d.innerHTML = inner; layer.appendChild(d); a.els.push(d); return d; };
                 a.gh = mk('cs-gd cs-h'); a.gv = mk('cs-gd cs-v'); a.caret = mk('cs-caret');
                 a.mq = mk('cs-mq', '<i></i><i></i><i></i><i></i><b></b>'); a.lbl = a.mq.querySelector('b');
-                a.cur = mk('cs-cur', `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2l7.6 19.2 2.7-8 7.9-2.8z" stroke-width="1.3" stroke-linejoin="round"/></svg>${o.labels ? `<span></span>` : ''}<em></em>`);
+                a.cur = mk('cs-cur', `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2l7.6 19.2 2.7-8 7.9-2.8z" stroke-width="1.3" stroke-linejoin="round"/></svg>${o.labels ? `<span></span>` : ''}<em></em>`, this.layer);
                 if (o.labels) a.cur.querySelector('span').textContent = name;
                 a.path = a.cur.querySelector('path');
                 a.kbd = a.cur.querySelector('em');
@@ -770,12 +782,13 @@ html.cs-cloak body{visibility:hidden}
             if (!on) { this._idleLook(a, true); return; }
             a.cur.style.opacity = 0;
             a.cur.style.scale = 0;
+            const spawnX = a.x + scrollX, spawnY = a.y + scrollY;
             await this.clock.wait(.25 + a.i * .3);
             const mq = a.mq.style;
             mq.opacity = 1;
             await this.clock.tween(.35, EASE.out, p => {
                 const s = 44 * p;
-                mq.transform = `translate(${a.x - 14}px,${a.y - 14}px)`;
+                mq.transform = `translate(${spawnX - 14}px,${spawnY - 14}px)`;
                 mq.width = s + 'px'; mq.height = s + 'px';
                 a.lbl.textContent = `${Math.round(s)} × ${Math.round(s)}`;
             });
@@ -824,9 +837,20 @@ html.cs-cloak body{visibility:hidden}
             });
         }
 
+        _sizeFx() {
+            if (!this.fxLayer) return;
+            const doc = document.documentElement;
+            const body = document.body;
+            const w = Math.max(doc.clientWidth, body ? body.scrollWidth : 0);
+            const h = Math.max(doc.scrollHeight, body ? body.scrollHeight : 0, innerHeight);
+            this.fxLayer.style.width = w + 'px';
+            this.fxLayer.style.height = h + 'px';
+        }
+
         // // catches what IntersectionObserver can't: jumps past elements and the very bottom of the page
         _sweep() {
             if (this.state !== 'running' && this.state !== 'paused') return;
+            this._sizeFx();
             const doc = document.documentElement;
             const atBottom = scrollY + innerHeight >= doc.scrollHeight - 4;
             const line = innerHeight * this.opts.trigger;
@@ -999,7 +1023,7 @@ html.cs-cloak body{visibility:hidden}
 
             // select the original
             const sel = this._mk('cs-drop', a.color);
-            const stopSel = this.clock.track(() => { const R = sr(); Object.assign(sel.style, { transform: `translate(${R.left - 3}px,${R.top - 3}px)`, width: R.width + 6 + 'px', height: R.height + 6 + 'px' }); });
+            const stopSel = this.clock.track(() => { const R = sr(); Object.assign(sel.style, { transform: `translate(${R.left - 3 + scrollX}px,${R.top - 3 + scrollY}px)`, width: R.width + 6 + 'px', height: R.height + 6 + 'px' }); });
             sel.style.opacity = 1;
             this._key(a, MOD + 'C');
             await this.clock.wait(.35);
@@ -1038,7 +1062,7 @@ html.cs-cloak body{visibility:hidden}
 
                 // drag it to where the new element goes, resizing on the way
                 const drop = this._mk('cs-drop', a.color);
-                const stopDrop = this.clock.track(() => { const R = tr(); Object.assign(drop.style, { transform: `translate(${R.left}px,${R.top}px)`, width: R.width + 'px', height: R.height + 'px' }); });
+                const stopDrop = this.clock.track(() => { const R = tr(); Object.assign(drop.style, { transform: `translate(${R.left + scrollX}px,${R.top + scrollY}px)`, width: R.width + 'px', height: R.height + 'px' }); });
                 drop.style.opacity = 1;
                 await this.clock.tween(.7, EASE.inOut, p => {
                     const A = sr(), B = tr();
@@ -1099,7 +1123,7 @@ html.cs-cloak body{visibility:hidden}
             el.style.rotate = `${rot}deg`;
             const doc = { left: R.left + scrollX, top: R.top + scrollY, width: R.width, height: R.height };
             const drop = this._mk('cs-drop', a.color);
-            const stop = this.clock.track(() => Object.assign(drop.style, { transform: `translate(${doc.left - scrollX}px,${doc.top - scrollY}px)`, width: doc.width + 'px', height: doc.height + 'px' }));
+            const stop = this.clock.track(() => Object.assign(drop.style, { transform: `translate(${doc.left}px,${doc.top}px)`, width: doc.width + 'px', height: doc.height + 'px' }));
             drop.style.opacity = .8;
             rec.offset = { dx, dy, rot, drop, stop };
         }
@@ -1141,7 +1165,7 @@ html.cs-cloak body{visibility:hidden}
             d.className = cls;
             d.style.transform = OFF;
             d.style.setProperty('--c', color);
-            this.layer.appendChild(d);
+            this.fxLayer.appendChild(d);
             return d;
         }
 
@@ -1158,8 +1182,9 @@ html.cs-cloak body{visibility:hidden}
                 for (let k = 0; k < 3; k++) {
                     const s = this._mk('cs-spark', color);
                     const ang = Math.random() * Math.PI * 2, dist = 16 + Math.random() * 32;
+                    const docX = x + scrollX, docY = y + scrollY;
                     this.clock.tween(.7, EASE.out3, p => {
-                        s.style.transform = `translate(${x + Math.cos(ang) * dist * p}px,${y + Math.sin(ang) * dist * p}px) rotate(${180 * p}deg) scale(${1 - p})`;
+                        s.style.transform = `translate(${docX + Math.cos(ang) * dist * p}px,${docY + Math.sin(ang) * dist * p}px) rotate(${180 * p}deg) scale(${1 - p})`;
                         s.style.opacity = 1 - p;
                     }).then(() => s.remove());
                 }
@@ -1167,19 +1192,24 @@ html.cs-cloak body{visibility:hidden}
         }
 
         async _marquee(a, rec) {
+            const raw = () => rec.el.getBoundingClientRect();
             const r = () => this._visible(rec.el.getBoundingClientRect());
             await this._travel(a, () => ({ x: r().left, y: r().top }));
             const o = this.opts, mq = a.mq.style;
             if (o.marquee) mq.opacity = 1;
             if (o.guides) { a.gh.style.opacity = .45; a.gv.style.opacity = .45; }
             const tick = p => {
-                const R = r(), w = R.width * p, h = R.height * p;
+                const R = r(), D = raw(), w = R.width * p, h = R.height * p;
                 if (o.marquee) {
-                    mq.transform = `translate(${R.left}px,${R.top}px)`;
-                    mq.width = w + 'px'; mq.height = h + 'px';
-                    a.lbl.textContent = `${Math.round(w)} × ${Math.round(h)}`;
+                    const docX = D.left + scrollX, docY = D.top + scrollY;
+                    mq.transform = `translate(${docX}px,${docY}px)`;
+                    mq.width = D.width * p + 'px'; mq.height = D.height * p + 'px';
+                    a.lbl.textContent = `${Math.round(D.width * p)} × ${Math.round(D.height * p)}`;
                 }
-                if (o.guides) { a.gh.style.transform = `translateY(${R.top}px)`; a.gv.style.transform = `translateX(${R.left}px)`; }
+                if (o.guides) {
+                    a.gh.style.transform = `translateY(${D.top + scrollY}px)`;
+                    a.gv.style.transform = `translateX(${D.left + scrollX}px)`;
+                }
                 this._place(a, R.left + w, R.top + h);
             };
             await this.clock.tween(.45, EASE.out, tick);
@@ -1196,7 +1226,7 @@ html.cs-cloak body{visibility:hidden}
         _caretAt(a, R) {
             if (!this.opts.caret) return;
             const s = a.caret.style;
-            s.transform = `translate(${R.right + 1}px,${R.top}px)`;
+            s.transform = `translate(${R.right + 1 + scrollX}px,${R.top + scrollY}px)`;
             s.height = R.height + 'px';
         }
 
@@ -1211,7 +1241,7 @@ html.cs-cloak body{visibility:hidden}
                     const T = 1.5;
                     this.clock.tween(T, null, p => {
                         const t = p * T, R = el.getBoundingClientRect();
-                        Object.assign(box.style, { transform: `translate(${R.left}px,${R.top}px)`, width: R.width + 'px', height: R.height + 'px' });
+                        Object.assign(box.style, { transform: `translate(${R.left + scrollX}px,${R.top + scrollY}px)`, width: R.width + 'px', height: R.height + 'px' });
                         lines.forEach((l, i) => {
                             const k = EASE.inOut(clamp((t - i * .06) / .45, 0, 1));
                             l.style.transform = i % 2 ? `scaleY(${k})` : `scaleX(${k})`;
@@ -1232,8 +1262,8 @@ html.cs-cloak body{visibility:hidden}
                     rec.revealing = this.clock.tween(.8, EASE.inOut, p => {
                         const R = el.getBoundingClientRect();
                         el.style.clipPath = this._clip(dir, p);
-                        if (dir === 't') Object.assign(scan.style, { transform: `translate(${R.left}px,${R.top + R.height * p}px)`, width: R.width + 'px', height: '3px' });
-                        else Object.assign(scan.style, { transform: `translate(${dir === 'r' ? R.right - R.width * p : R.left + R.width * p}px,${R.top}px)`, width: '3px', height: R.height + 'px' });
+                        if (dir === 't') Object.assign(scan.style, { transform: `translate(${R.left + scrollX}px,${R.top + R.height * p + scrollY}px)`, width: R.width + 'px', height: '3px' });
+                        else Object.assign(scan.style, { transform: `translate(${(dir === 'r' ? R.right - R.width * p : R.left + R.width * p) + scrollX}px,${R.top + scrollY}px)`, width: '3px', height: R.height + 'px' });
                     }).then(() => {
                         scan.remove();
                         rec.revealing = null;
@@ -1287,8 +1317,8 @@ html.cs-cloak body{visibility:hidden}
                     await this.clock.tween(.5, EASE.in, p => {
                         const R = el.getBoundingClientRect(), q = 1 - p;
                         el.style.clipPath = this._clip(dir, q);
-                        if (dir === 't') Object.assign(scan.style, { transform: `translate(${R.left}px,${R.top + R.height * q}px)`, width: R.width + 'px', height: '3px' });
-                        else Object.assign(scan.style, { transform: `translate(${dir === 'r' ? R.right - R.width * q : R.left + R.width * q}px,${R.top}px)`, width: '3px', height: R.height + 'px' });
+                        if (dir === 't') Object.assign(scan.style, { transform: `translate(${R.left + scrollX}px,${R.top + R.height * q + scrollY}px)`, width: R.width + 'px', height: '3px' });
+                        else Object.assign(scan.style, { transform: `translate(${(dir === 'r' ? R.right - R.width * q : R.left + R.width * q) + scrollX}px,${R.top + scrollY}px)`, width: '3px', height: R.height + 'px' });
                         this._place(a, lerp(r().right, r().left, p), r().top + r().height * .5);
                     });
                     scan.remove();
