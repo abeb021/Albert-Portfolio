@@ -33,6 +33,25 @@
   border-radius: 0;
   background: #0b0b0b;
   text-align: left;
+  animation: chill-nudge-x 18s ease-in-out infinite;
+  animation-delay: 1.6s;
+}
+
+/* Layout-based nudge (no transform layer): keeps the panel text crisp. */
+@keyframes chill-nudge-x {
+  0%, 86%, 100% { margin-right: 0; }
+  89% { margin-right: 6px; }
+  92% { margin-right: 0; }
+  95% { margin-right: 3px; }
+  98% { margin-right: 0; }
+}
+
+@keyframes chill-nudge-tab-y {
+  0%, 86%, 100% { transform: translateY(-50%) translateX(0); }
+  89% { transform: translateY(-50%) translateX(-6px); }
+  92% { transform: translateY(-50%) translateX(0); }
+  95% { transform: translateY(-50%) translateX(-3px); }
+  98%, 100% { transform: translateY(-50%) translateX(0); }
 }
 
 /* ── title bar ── */
@@ -252,6 +271,8 @@
   text-transform: uppercase;
   cursor: pointer;
   transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  animation: chill-nudge-x 16s ease-in-out infinite;
+  animation-delay: 1.2s;
 }
 
 .chill-tab::before {
@@ -278,6 +299,8 @@
     border-right: 0;
     border-radius: 0;
     transform: translateY(-50%);
+    animation: chill-nudge-tab-y 12s ease-in-out infinite;
+    animation-delay: 1.2s;
   }
 
   .chill-tab::before { display: none; }
@@ -303,6 +326,13 @@
 
   .chill-term {
     width: min(320px, calc(100vw - 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chill-term,
+  .chill-tab {
+    animation: none;
   }
 }
 
