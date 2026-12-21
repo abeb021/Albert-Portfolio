@@ -87,9 +87,9 @@ export const siteContent: Record<Locale, SiteContent> = {
     nav: [
       { label: 'About', href: '#about' },
       { label: 'Stack', href: '#stack' },
-      { label: 'Books', href: '#books' },
       { label: 'Projects', href: '#projects' },
       { label: 'Education', href: '#education' },
+      { label: 'Books', href: '#books' },
       { label: 'Connect', href: '#contact' },
     ],
     sections: {
@@ -229,9 +229,9 @@ export const siteContent: Record<Locale, SiteContent> = {
     nav: [
       { label: 'Обо мне', href: '#about' },
       { label: 'Стек', href: '#stack' },
-      { label: 'Книги', href: '#books' },
       { label: 'Проекты', href: '#projects' },
       { label: 'Образование', href: '#education' },
+      { label: 'Книги', href: '#books' },
       { label: 'Контакты', href: '#contact' },
     ],
     sections: {

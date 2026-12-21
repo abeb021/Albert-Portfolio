@@ -15,7 +15,7 @@ const PROJECT_META: Record<string, { born: string; role: string; kind: string; l
   ScoutOSINT: { born: '2026', role: 'Backend · Frontend', kind: 'OSINT harness', language: 'Python' },
 };
 
-const PLATE_SUBTITLES = ['Specimen', 'Construction', 'Primers', 'Passports', 'Institution', 'Links'];
+const PLATE_SUBTITLES = ['Specimen', 'Construction', 'Passports', 'Institution', 'Primers', 'Links'];
 
 const STAR_FALLBACK: Record<string, number> = {
   'inno-agent/inno-agent': 3,
@@ -98,7 +98,7 @@ function App() {
   // Active section for the contents list
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
-    const ids = ['top', 'about', 'stack', 'books', 'projects', 'education', 'contact'];
+    const ids = ['top', 'about', 'stack', 'projects', 'education', 'books', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -512,57 +512,11 @@ function App() {
           </div>
         </section>
 
-        {/* Pl. 03 — Study books */}
-        <section className="plate" data-tone="night" data-plate="03" id="books">
+        {/* Pl. 03 — Projects / Passports */}
+        <section className="plate" data-tone="ink" data-plate="03" id="projects">
           <header className="plate-head">
             <div className="plate-id">
               <span className="num">Pl. 03/06</span>
-              <span className="name">{c.sections.books}</span>
-            </div>
-            <span className="anno anno-weak plate-meta">3D WebGL · step-through · labs</span>
-          </header>
-          <div className="plate-body books-body">
-            <p className="lead books-lede">{c.books.lede}</p>
-            <div className="book-grid">
-              {c.books.items.map((book, index) => (
-                <a className="book-card" href={book.href} key={book.title}>
-                  <div className="book-card-top">
-                    <span className="anno anno-weak">
-                      Book {pad2(index + 1)} / {pad2(c.books.items.length)}
-                    </span>
-                    <span className="anno anno-weak">{book.href}</span>
-                  </div>
-                  <h3>{book.title}</h3>
-                  <div className="book-kicker">{book.kicker}</div>
-                  <p className="book-desc">{book.description}</p>
-                  <div className="book-stats">
-                    {book.stats.map((stat) => (
-                      <div className="book-stat" key={stat.label}>
-                        <strong>{stat.value}</strong>
-                        <span className="anno anno-weak">{stat.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="passport-tags book-tags">
-                    {book.stack.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                  <div className="book-card-foot">
-                    <span className="book-open">{c.books.openLabel}</span>
-                    <span className="book-arrow" aria-hidden="true">↗</span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Pl. 04 — Projects / Passports */}
-        <section className="plate" data-tone="ink" data-plate="04" id="projects">
-          <header className="plate-head">
-            <div className="plate-id">
-              <span className="num">Pl. 04/06</span>
               <span className="name">{c.sections.projects}</span>
             </div>
           </header>
@@ -639,11 +593,11 @@ function App() {
           </div>
         </section>
 
-        {/* Pl. 05 — Education */}
-        <section className="plate" data-tone="night" data-plate="05" id="education">
+        {/* Pl. 04 — Education */}
+        <section className="plate" data-tone="night" data-plate="04" id="education">
           <header className="plate-head">
             <div className="plate-id">
-              <span className="num">Pl. 05/06</span>
+              <span className="num">Pl. 04/06</span>
               <span className="name">{c.sections.education}</span>
             </div>
           </header>
@@ -659,6 +613,52 @@ function App() {
                 </div>
               </div>
               <p className="edu-desc">{c.education.description}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Pl. 05 — Study books */}
+        <section className="plate" data-tone="base" data-plate="05" id="books">
+          <header className="plate-head">
+            <div className="plate-id">
+              <span className="num">Pl. 05/06</span>
+              <span className="name">{c.sections.books}</span>
+            </div>
+            <span className="anno anno-weak plate-meta">3D WebGL · step-through · labs</span>
+          </header>
+          <div className="plate-body books-body">
+            <p className="lead books-lede">{c.books.lede}</p>
+            <div className="book-grid">
+              {c.books.items.map((book, index) => (
+                <a className="book-card" href={book.href} key={book.title}>
+                  <div className="book-card-top">
+                    <span className="anno anno-weak">
+                      Book {pad2(index + 1)} / {pad2(c.books.items.length)}
+                    </span>
+                    <span className="anno anno-weak">{book.href}</span>
+                  </div>
+                  <h3>{book.title}</h3>
+                  <div className="book-kicker">{book.kicker}</div>
+                  <p className="book-desc">{book.description}</p>
+                  <div className="book-stats">
+                    {book.stats.map((stat) => (
+                      <div className="book-stat" key={stat.label}>
+                        <strong>{stat.value}</strong>
+                        <span className="anno anno-weak">{stat.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="passport-tags book-tags">
+                    {book.stack.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <div className="book-card-foot">
+                    <span className="book-open">{c.books.openLabel}</span>
+                    <span className="book-arrow" aria-hidden="true">↗</span>
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
         </section>
