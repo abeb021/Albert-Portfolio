@@ -168,7 +168,7 @@
     /* ================= styles ================= */
     const CSS = `
 .cs-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
-.cs-fx{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+.cs-fx{position:absolute;top:0;left:0;pointer-events:none;overflow:hidden}
 .cs-layer *,.cs-fx *{box-sizing:border-box}
 .cs-cur{position:absolute;top:0;left:0;will-change:transform;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45));transition:opacity .4s ease}
 .cs-cur svg{display:block}.cs-cur path{transition:fill .4s ease,stroke .4s ease}
@@ -841,9 +841,11 @@ html.cs-cloak body{visibility:hidden}
             if (!this.fxLayer) return;
             const doc = document.documentElement;
             const body = document.body;
-            const w = Math.max(doc.clientWidth, body ? body.scrollWidth : 0);
+            // Clip effects to the document box so transient sparks/boxes never
+            // widen the page and shift fixed chrome (header, agents room).
+            this.fxLayer.style.width = doc.clientWidth + 'px';
+            this.fxLayer.style.height = '0px';
             const h = Math.max(doc.scrollHeight, body ? body.scrollHeight : 0, innerHeight);
-            this.fxLayer.style.width = w + 'px';
             this.fxLayer.style.height = h + 'px';
         }
 
