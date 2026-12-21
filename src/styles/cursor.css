@@ -51,48 +51,48 @@
   border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
 }
 
-.cs-layer .cs-mq {
+.cs-fx .cs-mq {
   border-color: color-mix(in srgb, var(--c) 42%, transparent);
   background: color-mix(in srgb, var(--c) 3%, transparent);
 }
 
-.cs-layer .cs-mq i {
+.cs-fx .cs-mq i {
   width: 5px;
   height: 5px;
   background: #0c0c0c;
   border-color: color-mix(in srgb, var(--c) 55%, transparent);
 }
 
-.cs-layer .cs-mq b {
+.cs-fx .cs-mq b {
   background: rgba(12, 12, 12, 0.85);
   color: #c9c9c9;
   border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
 }
 
-.cs-layer .cs-gd.cs-h {
+.cs-fx .cs-gd.cs-h {
   border-top-color: color-mix(in srgb, var(--c) 24%, transparent);
 }
 
-.cs-layer .cs-gd.cs-v {
+.cs-fx .cs-gd.cs-v {
   border-left-color: color-mix(in srgb, var(--c) 24%, transparent);
 }
 
-.cs-layer .cs-box i {
+.cs-fx .cs-box i {
   background: color-mix(in srgb, var(--c) 48%, transparent);
 }
 
 /* kill the frame's bright accent fill flash */
-.cs-layer .cs-box .f {
+.cs-fx .cs-box .f {
   opacity: 0 !important;
   background: transparent !important;
 }
 
-.cs-layer .cs-scan {
+.cs-fx .cs-scan {
   background: color-mix(in srgb, var(--c) 55%, transparent);
   box-shadow: 0 0 8px 2px color-mix(in srgb, var(--c) 28%, transparent);
 }
 
-.cs-layer .cs-drop {
+.cs-fx .cs-drop {
   border-color: color-mix(in srgb, var(--c) 45%, transparent);
   background: color-mix(in srgb, var(--c) 4%, transparent);
 }
