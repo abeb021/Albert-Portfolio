@@ -97,6 +97,10 @@ body.sheet-open{overflow:hidden}
 .color-swatch{width:11px;height:11px;border-radius:0;flex-shrink:0;transition:transform .15s,box-shadow .15s}
 .color-swatch:hover{transform:scale(1.25)}
 .color-swatch.active{box-shadow:0 0 0 1px #0c0c0c,0 0 0 2px var(--ink)}
+.top-picker-btn{display:none;align-items:center;gap:7px;min-height:32px;padding:0 8px;border:1px solid rgba(255,255,255,.16);font-family:var(--font-mono);font-size:10px;line-height:1.3;letter-spacing:.05em;text-transform:uppercase;color:var(--weak);transition:color .15s,border-color .15s}
+.top-picker-btn:hover,.top-picker-btn:focus-visible{color:var(--ink);border-color:rgba(255,255,255,.32)}
+.top-picker-dot{width:10px;height:10px;display:block}
+.top-picker-pop{position:absolute;top:calc(var(--topbar-h) - 4px);right:var(--pad);display:flex;align-items:center;gap:9px;padding:10px 12px;background:#0c0c0c;border:1px solid rgba(255,255,255,.24);z-index:110}
 /* opencode.ai menu-toggle button */
 .contents-btn{width:44px;height:44px;margin-right:-12px;position:relative;flex-shrink:0;color:var(--ink)}
 .contents-btn-icon{display:block;position:absolute;inset:0}
@@ -273,8 +277,8 @@ body.sheet-open{overflow:hidden}
   .topbar{gap:12px;padding:0 12px}
   .top-right{gap:10px}
   .top-github{display:none}
-  .color-picker{padding:0 8px;gap:4px;border-left-color:rgba(255,255,255,.16);border-right-color:rgba(255,255,255,.16)}
-  .color-swatch{width:10px;height:10px}
+  .color-picker{display:none}
+  .top-picker-btn{display:inline-flex}
   .contents-btn{margin-right:-10px}
   .contents-sheet-inner{padding-left:16px;padding-right:16px}
   .contents-list a .d{display:none}
