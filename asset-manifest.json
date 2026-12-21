@@ -1,16 +1,16 @@
 {
   "files": {
-    "main.css": "/static/css/main.63100e2d.css",
-    "main.js": "/static/js/main.e94e752e.js",
+    "main.css": "/static/css/main.ddcaccc2.css",
+    "main.js": "/static/js/main.7605abee.js",
     "static/media/inter-latin.woff2": "/static/media/inter-latin.9eab199ff7dbcc890b73.woff2",
     "static/media/openmono-regular-latin.woff2": "/static/media/openmono-regular-latin.852375461533bc47704a.woff2",
     "static/media/openmono-bold-latin.woff2": "/static/media/openmono-bold-latin.9b9938cb445112c13ddd.woff2",
     "index.html": "/index.html",
-    "main.63100e2d.css.map": "/static/css/main.63100e2d.css.map",
-    "main.e94e752e.js.map": "/static/js/main.e94e752e.js.map"
+    "main.ddcaccc2.css.map": "/static/css/main.ddcaccc2.css.map",
+    "main.7605abee.js.map": "/static/js/main.7605abee.js.map"
   },
   "entrypoints": [
-    "static/css/main.63100e2d.css",
-    "static/js/main.e94e752e.js"
+    "static/css/main.ddcaccc2.css",
+    "static/js/main.7605abee.js"
   ]
 }
