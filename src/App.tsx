@@ -36,6 +36,7 @@ function App() {
   const roleRef = useRef<HTMLSpanElement>(null);
   const clawdButtonRef = useRef<HTMLButtonElement>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [clawdOpen, setClawdOpen] = useState(false);
   const [factIndex, setFactIndex] = useState(0);
   const [chillOpen, setChillOpen] = useState(() => !window.matchMedia('(max-width: 768px)').matches);
@@ -80,6 +81,16 @@ function App() {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [clawdOpen]);
+
+  // Accent picker popover: Escape closes it.
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPickerOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [pickerOpen]);
 
   // Contents sheet: body scroll lock + Escape to close
   useEffect(() => {
@@ -253,9 +264,43 @@ function App() {
                 style={{ background: color }}
                 onClick={() => setAccentColor(color)}
                 aria-label={`Accent ${color}`}
+                aria-pressed={accentColor === color}
               />
             ))}
           </div>
+          <button
+            type="button"
+            className="top-picker-btn"
+            aria-label="Accent color"
+            aria-expanded={pickerOpen}
+            aria-controls="top-picker-pop"
+            onClick={() => setPickerOpen((open) => !open)}
+          >
+            <span
+              className="top-picker-dot"
+              style={{ background: accentColor }}
+              aria-hidden="true"
+            />
+            <span aria-hidden="true">color</span>
+          </button>
+          {pickerOpen && (
+            <div className="top-picker-pop" id="top-picker-pop" role="group" aria-label="Accent color">
+              {ACCENTS.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  className={`color-swatch${accentColor === color ? ' active' : ''}`}
+                  style={{ background: color }}
+                  onClick={() => {
+                    setAccentColor(color);
+                    setPickerOpen(false);
+                  }}
+                  aria-label={`Accent ${color}`}
+                  aria-pressed={accentColor === color}
+                />
+              ))}
+            </div>
+          )}
           <a
             className="top-github"
             href="https://github.com/abeb021"
