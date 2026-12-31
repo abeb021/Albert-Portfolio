@@ -669,7 +669,7 @@ function App() {
               <span className="num">Pl. 05/06</span>
               <span className="name">{c.sections.books}</span>
             </div>
-            <span className="anno anno-weak plate-meta">3D WebGL · step-through · labs</span>
+            <span className="anno anno-weak plate-meta">Scroll to read · animated code · labs</span>
           </header>
           <div className="plate-body books-body">
             <p className="lead books-lede">{c.books.lede}</p>

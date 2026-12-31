@@ -129,36 +129,50 @@ export const siteContent: Record<Locale, SiteContent> = {
       'Tools I reach for when building and running backend systems — from language primitives to observability.',
     books: {
       lede:
-        'Two interactive books I built from scratch — each lesson pairs a written walkthrough with a real 3D WebGL stage you can orbit and step through, plus live labs and checkpoints. Read them right here on abeb.tech.',
+        'Three interactive books I built from scratch — short, human transcripts paired with code that evolves as you scroll, plus embedded live labs and checkpoints. No voiceover: quiet reading, gentle motion and a few synth cues. Read them right here on abeb.tech.',
       openLabel: 'Open book',
       items: [
         {
           title: 'Kubernetes',
           kicker: 'Interactive study book',
           description:
-            'From cluster anatomy and core objects to workloads, networking, RBAC, observability, high availability and GitOps. Step through 3D stages for the control plane, rollouts, services, scheduling and stateful storage, then break each mechanism in a live lab.',
+            'From cluster anatomy and core objects to workloads, networking, RBAC, observability, high availability and GitOps. Short guided chapters pair a plain-spoken transcript with synchronized YAML, diagrams and live labs — scroll to read and watch each mechanism click into place.',
           href: '/study/kubernetes/',
           stats: [
-            { value: '17', label: 'lessons' },
+            { value: '17', label: 'chapters' },
             { value: '3', label: 'levels' },
             { value: '6', label: 'labs' },
-            { value: '17', label: '3D stages' },
+            { value: '156', label: 'sections' },
           ],
-          stack: ['Kubernetes', '3D WebGL', 'Live labs', 'Checkpoints'],
+          stack: ['Kubernetes', 'Guided chapters', 'Embedded labs', 'Checkpoints'],
         },
         {
           title: 'Go',
           kicker: 'Interactive study book',
           description:
-            'From the toolchain, slices, interfaces and errors to the GMP scheduler, channels, context, escape analysis and GC, production HTTP and builds. Real 3D stages show goroutines, queues, backing arrays and heap objects moving as you step through them.',
+            'From the toolchain, slices, interfaces and errors to the GMP scheduler, channels, context, escape analysis and GC, production HTTP and builds. Real Go code animates line by line as you read, and seven embedded labs let you break slices, defers, goroutines and memory yourself.',
           href: '/study/go/',
           stats: [
-            { value: '16', label: 'lessons' },
+            { value: '16', label: 'chapters' },
             { value: '3', label: 'levels' },
             { value: '7', label: 'labs' },
-            { value: '16', label: '3D stages' },
+            { value: '110', label: 'sections' },
           ],
-          stack: ['Go', 'Runtime internals', '3D WebGL', 'Live labs'],
+          stack: ['Go', 'Runtime internals', 'Live labs', 'Scroll to read'],
+        },
+        {
+          title: 'Blood',
+          kicker: 'Interactive study book',
+          description:
+            'From Go to Blood: namespaces, ownership, views, typed failures, services, generics, linear values and structured concurrency, then derives, model checking and native/Wasm builds. Short Go → Blood translations, runnable browser examples, six embedded labs and a Playground — targeting Blood 0.0.25.',
+          href: '/study/blood/',
+          stats: [
+            { value: '16', label: 'chapters' },
+            { value: '3', label: 'levels' },
+            { value: '6', label: 'labs' },
+            { value: '87', label: 'sections' },
+          ],
+          stack: ['Blood', 'Go → Blood', 'Runnable examples', 'Playground'],
         },
       ],
     },
@@ -271,36 +285,50 @@ export const siteContent: Record<Locale, SiteContent> = {
       'Инструменты, к которым я тянусь при разработке и эксплуатации бэкенда — от языков до наблюдаемости.',
     books: {
       lede:
-        'Два интерактивных учебника, написанных с нуля: каждый урок сочетает текстовый разбор с настоящей 3D-сценой на WebGL, которую можно вращать и пошагово проходить, а также живые лаборатории и проверочные вопросы. Читать прямо здесь, на abeb.tech.',
+        'Три интерактивных учебника, написанных с нуля: короткие человечные тексты, код, который меняется по мере прокрутки, встроенные живые лаборатории и проверочные вопросы. Без озвучки: тихое чтение, плавные анимации и немного синтезированных звуков. Читать прямо здесь, на abeb.tech.',
       openLabel: 'Открыть книгу',
       items: [
         {
           title: 'Kubernetes',
           kicker: 'Интерактивный учебник',
           description:
-            'От устройства кластера и базовых объектов до workloads, сетей, RBAC, наблюдаемости, отказоустойчивости и GitOps. Пошаговые 3D-сцены про control plane, rollout, сервисы, планировщик и хранилища, а затем — живые лаборатории, где каждую механику можно сломать и переиграть.',
+            'От устройства кластера и базовых объектов до workloads, сетей, RBAC, наблюдаемости, отказоустойчивости и GitOps. Короткие главы сочетают простой текст с синхронным YAML, схемами и живыми лабораториями — прокручивайте и смотрите, как механика складывается в целое.',
           href: '/study/kubernetes/',
           stats: [
-            { value: '17', label: 'уроков' },
+            { value: '17', label: 'глав' },
             { value: '3', label: 'уровня' },
             { value: '6', label: 'лабораторий' },
-            { value: '17', label: '3D-сцен' },
+            { value: '156', label: 'разделов' },
           ],
-          stack: ['Kubernetes', '3D WebGL', 'Лаборатории', 'Чекпоинты'],
+          stack: ['Kubernetes', 'Пошаговые главы', 'Живые лаборатории', 'Чекпоинты'],
         },
         {
           title: 'Go',
           kicker: 'Интерактивный учебник',
           description:
-            'От тулчейна, слайсов, интерфейсов и ошибок до GMP-планировщика, каналов, контекста, escape-анализа и GC, production HTTP и сборки. Настоящие 3D-сцены показывают горутины, очереди, массивы и объекты кучи в движении.',
+            'От тулчейна, слайсов, интерфейсов и ошибок до GMP-планировщика, каналов, контекста, escape-анализа и GC, production HTTP и сборки. Код на Go анимируется строка за строкой по мере чтения, а семь встроенных лабораторий позволяют самим сломать слайсы, defer, горутины и память.',
           href: '/study/go/',
           stats: [
-            { value: '16', label: 'уроков' },
+            { value: '16', label: 'глав' },
             { value: '3', label: 'уровня' },
             { value: '7', label: 'лабораторий' },
-            { value: '16', label: '3D-сцен' },
+            { value: '110', label: 'разделов' },
           ],
-          stack: ['Go', 'Runtime internals', '3D WebGL', 'Лаборатории'],
+          stack: ['Go', 'Runtime internals', 'Живые лаборатории', 'Чтение прокруткой'],
+        },
+        {
+          title: 'Blood',
+          kicker: 'Интерактивный учебник',
+          description:
+            'От Go к Blood: пространства имён, владение, view, типизированные ошибки, сервисы, дженерики, линейные значения и структурная конкурентность, затем derive, model checking и сборка в native/Wasm. Короткие переводы Go → Blood, запускаемые примеры в браузере, шесть встроенных лабораторий и Playground — под Blood 0.0.25.',
+          href: '/study/blood/',
+          stats: [
+            { value: '16', label: 'глав' },
+            { value: '3', label: 'уровня' },
+            { value: '6', label: 'лабораторий' },
+            { value: '87', label: 'разделов' },
+          ],
+          stack: ['Blood', 'Go → Blood', 'Запуск в браузере', 'Playground'],
         },
       ],
     },

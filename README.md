@@ -4,11 +4,11 @@ Live at **https://abeb.tech**.
 
 ## Study books
 
-Two separate study-book apps are linked from the portfolio's **Study books** plate and landing page:
+Three separate study-book apps are linked from the portfolio's **Study books** plate and landing page:
 
 - Landing page: `/study/` (`public/study/index.html`)
-- Routes: `/study/kubernetes/` and `/study/go/` (`public/study/*/index.html` redirect to the books' own GitHub Pages deployments, preserving the URL hash)
-- Book sources (separate repos, not inside this portfolio): `abeb021/interactive-kubernetes` and `abeb021/interactive-go`; each deploys its own Vite build via GitHub Actions Pages. The portfolio repo contains only the landing page/redirects and links.
+- Routes: `/study/kubernetes/`, `/study/go/` and `/study/blood/` (`public/study/*/index.html` redirect to the books' own GitHub Pages deployments, preserving the URL hash)
+- Book sources (separate repos, not inside this portfolio): `abeb021/interactive-kubernetes`, `abeb021/interactive-go` and `abeb021/interactive-blood`; each deploys its own Vite build via GitHub Actions Pages. The portfolio repo contains only the landing page/redirects and links.
 
 
 
