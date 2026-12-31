@@ -38,17 +38,26 @@
       footer { margin-top: 42px; padding-top: 14px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; font-family: 'OpenMono', ui-monospace, monospace; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
       footer a { color: var(--weak); text-decoration: none; }
       footer a:hover { color: var(--ink); }
-      .book.is-blood:hover { --accent: #dc1f3a; background-color: #1c1012; box-shadow: inset 0 0 0 1px #dc1f3a, 0 0 0 1px var(--hair-strong); animation: blood-book-vibrate .18s linear infinite; }
-      .book.is-blood:hover h2 { color: #fff; }
+      .book.is-blood { transition: box-shadow .55s ease, background-color .55s ease; }
+      .book.is-blood h2, .book.is-blood .kicker, .book.is-blood .book-top, .book.is-blood .open i { transition: color .55s ease, border-color .55s ease; }
+      .book.is-blood:hover { --accent: #dc1f3a; background-color: #1c1012; box-shadow: inset 0 0 0 1px #dc1f3a, 0 0 0 1px var(--hair-strong); animation: blood-book-in .7s cubic-bezier(.22,.8,.3,1) both, blood-book-vibrate .18s linear .7s infinite; }
+      .book.is-blood:hover h2 { color: #dc1f3a; }
       .book.is-blood:hover .book-top { border-bottom-color: rgba(220,31,58,.5); }
       .book.is-blood:hover .kicker { color: #dc1f3a; }
       .book.is-blood:hover .open i { color: #dc1f3a; }
+      @keyframes blood-book-in {
+        0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+        20% { transform: translate3d(-.18px, .08px, 0) rotate(-.018deg); }
+        40% { transform: translate3d(.32px, -.14px, 0) rotate(.032deg); }
+        60% { transform: translate3d(-.52px, .24px, 0) rotate(-.05deg); }
+        80% { transform: translate3d(.72px, -.3px, 0) rotate(.065deg); }
+        100% { transform: translate3d(-.9px, .36px, 0) rotate(-.085deg); }
+      }
       @keyframes blood-book-vibrate {
-        0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-        20% { transform: translate3d(-1px, .4px, 0) rotate(-.12deg); }
-        40% { transform: translate3d(1px, -.4px, 0) rotate(.12deg); }
-        60% { transform: translate3d(-.7px, -.3px, 0) rotate(-.08deg); }
-        80% { transform: translate3d(.7px, .3px, 0) rotate(.08deg); }
+        0%, 100% { transform: translate3d(-.5px, .25px, 0) rotate(-.05deg); }
+        25% { transform: translate3d(.5px, -.25px, 0) rotate(.05deg); }
+        50% { transform: translate3d(-.4px, -.2px, 0) rotate(-.04deg); }
+        75% { transform: translate3d(.4px, .2px, 0) rotate(.04deg); }
       }
       @media (prefers-reduced-motion: reduce) { .book.is-blood:hover { animation: none; } }
       @media (max-width: 1000px) { .books { grid-template-columns: 1fr; } }
