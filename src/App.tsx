@@ -675,7 +675,11 @@ function App() {
             <p className="lead books-lede">{c.books.lede}</p>
             <div className="book-grid">
               {c.books.items.map((book, index) => (
-                <a className="book-card" href={book.href} key={book.title}>
+                <a
+                  className={`book-card${book.title === 'Blood' ? ' is-blood' : ''}`}
+                  href={book.href}
+                  key={book.title}
+                >
                   <div className="book-card-top">
                     <span className="anno anno-weak">
                       Book {pad2(index + 1)} / {pad2(c.books.items.length)}
