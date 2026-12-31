@@ -265,9 +265,9 @@ body.sheet-open{overflow:hidden}
 .book-card:hover .book-open{color:var(--accent);text-decoration-color:var(--accent)}
 .book-arrow{font-family:var(--font-mono);font-size:18px;line-height:1;color:var(--weak);transition:transform .2s var(--ease-out),color .15s}
 .book-card:hover .book-arrow{transform:translate(3px,-3px);color:var(--ink)}
-.book-card.is-blood{transition:box-shadow .55s ease,background-color .55s ease}
-.book-card.is-blood h3,.book-card.is-blood .book-kicker,.book-card.is-blood .book-card-top,.book-card.is-blood .book-open,.book-card.is-blood .book-arrow,.book-card.is-blood .book-tags{transition:color .55s ease,border-color .55s ease,text-decoration-color .55s ease}
-.book-card.is-blood:hover{--accent:#dc1f3a;background-color:#1c1012;box-shadow:inset 0 0 0 1px #dc1f3a,0 0 0 1px var(--hair-strong);animation:blood-hover-in .7s cubic-bezier(.22,.8,.3,1) both,blood-card-vibrate .18s linear .7s infinite}
+.book-card.is-blood{transition:box-shadow 1.2s cubic-bezier(.22,1,.36,1),background-color 1.2s cubic-bezier(.22,1,.36,1)}
+.book-card.is-blood h3,.book-card.is-blood .book-kicker,.book-card.is-blood .book-card-top,.book-card.is-blood .book-open,.book-card.is-blood .book-arrow,.book-card.is-blood .book-tags{transition:color 1.2s cubic-bezier(.22,1,.36,1),border-color 1.2s cubic-bezier(.22,1,.36,1),text-decoration-color 1.2s cubic-bezier(.22,1,.36,1),transform .35s var(--ease-out)}
+.book-card.is-blood:hover{--accent:#dc1f3a;background-color:#1c1012;box-shadow:inset 0 0 0 1px #dc1f3a,0 0 0 1px var(--hair-strong);animation:blood-hover-in 1.8s cubic-bezier(.22,.8,.3,1) both,blood-card-vibrate .24s linear 1.8s infinite}
 .book-card.is-blood:hover h3{color:#dc1f3a}
 .book-card.is-blood:hover .book-card-top{border-bottom-color:rgba(220,31,58,.5)}
 .book-card.is-blood:hover .book-kicker{color:#dc1f3a}
@@ -276,17 +276,20 @@ body.sheet-open{overflow:hidden}
 .book-card.is-blood:hover .book-tags{color:rgba(220,31,58,.78)}
 @keyframes blood-hover-in{
   0%{transform:translate3d(0,0,0) rotate(0deg)}
-  20%{transform:translate3d(-.18px,.08px,0) rotate(-.018deg)}
-  40%{transform:translate3d(.32px,-.14px,0) rotate(.032deg)}
-  60%{transform:translate3d(-.52px,.24px,0) rotate(-.05deg)}
-  80%{transform:translate3d(.72px,-.3px,0) rotate(.065deg)}
-  100%{transform:translate3d(-.9px,.36px,0) rotate(-.085deg)}
+  12%{transform:translate3d(-.04px,.02px,0) rotate(-.004deg)}
+  24%{transform:translate3d(.07px,-.03px,0) rotate(.007deg)}
+  36%{transform:translate3d(-.12px,.05px,0) rotate(-.012deg)}
+  48%{transform:translate3d(.18px,-.07px,0) rotate(.018deg)}
+  60%{transform:translate3d(-.25px,.1px,0) rotate(-.025deg)}
+  72%{transform:translate3d(.32px,-.13px,0) rotate(.032deg)}
+  84%{transform:translate3d(-.38px,.16px,0) rotate(-.038deg)}
+  100%{transform:translate3d(-.32px,.14px,0) rotate(-.032deg)}
 }
 @keyframes blood-card-vibrate{
-  0%,100%{transform:translate3d(-.5px,.25px,0) rotate(-.05deg)}
-  25%{transform:translate3d(.5px,-.25px,0) rotate(.05deg)}
-  50%{transform:translate3d(-.4px,-.2px,0) rotate(-.04deg)}
-  75%{transform:translate3d(.4px,.2px,0) rotate(.04deg)}
+  0%,100%{transform:translate3d(-.32px,.14px,0) rotate(-.032deg)}
+  25%{transform:translate3d(.32px,-.14px,0) rotate(.032deg)}
+  50%{transform:translate3d(-.28px,-.12px,0) rotate(-.028deg)}
+  75%{transform:translate3d(.28px,.12px,0) rotate(.028deg)}
 }
 @media (prefers-reduced-motion:reduce){.book-card.is-blood:hover{animation:none}}
 
